@@ -75,6 +75,27 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildFlyScene(three, "cable");
     },
   },
+  "Cruce de poleas alto": {
+    label: "Animación 3D: cruce de poleas alto",
+    load: async () => {
+      const m = await import("@/components/exercise3d/fly");
+      return (three) => m.buildFlyScene(three, "cable-high");
+    },
+  },
+  Fondos: {
+    label: "Animación 3D: fondos en barras paralelas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/chest-extras");
+      return (three) => m.buildDipsScene(three);
+    },
+  },
+  "Press francés con barra Z": {
+    label: "Animación 3D: press francés con barra Z",
+    load: async () => {
+      const m = await import("@/components/exercise3d/chest-extras");
+      return (three) => m.buildSkullCrusherScene(three);
+    },
+  },
   "Press de banca en máquina": {
     label: "Animación 3D: press de banca en máquina sentado",
     load: async () => {

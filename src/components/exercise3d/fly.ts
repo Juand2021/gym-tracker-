@@ -20,15 +20,18 @@ import {
 
 type T = typeof THREE;
 
-/** machine = pec deck (máquina), cable = aperturas de pie con poleas. */
-export type FlyKind = "machine" | "cable";
+/**
+ * machine = pec deck (máquina), cable = aperturas de pie con poleas a la altura
+ * del hombro, cable-high = cruce de poleas alto (de arriba hacia la cintura).
+ */
+export type FlyKind = "machine" | "cable" | "cable-high";
 
 const CABLE_ORBIT: CameraOrbit = {
   angle: 0.22,
   sweep: 0.28,
-  radius: 4.5,
-  height: 1.7,
-  target: [0, 1.1, 0],
+  radius: 5.1,
+  height: 1.75,
+  target: [0, 1.2, 0],
 };
 
 const ORBIT: CameraOrbit = {
@@ -122,13 +125,13 @@ export function buildFlyScene(three: T, kind: FlyKind): ExerciseScene {
       leg.knee.rotation.set(Math.PI / 2 - 0.1, 0, 0);
     }
   } else {
-    // ── Aperturas de pie con dos poleas ─────────────────────
+    // ── Aperturas / cruce de pie con dos poleas ─────────────────────
     for (const s of [-1, 1]) {
       const x = s * 1.25;
       scene.add(box(three, dark, [0.14, 2.3, 0.12], [x, 1.15, -0.1]));
       scene.add(box(three, accent, [0.02, 2.3, 0.125], [x - s * 0.07, 1.15, -0.1]));
       scene.add(box(three, frame, [0.4, 0.05, 0.4], [x, 0.025, -0.1]));
-      const pulley = new three.Vector3(x - s * 0.09, 1.32, -0.06);
+      const pulley = new three.Vector3(x - s * 0.09, kind === "cable-high" ? 2.2 : 1.32, -0.06);
       const wheel = new three.Mesh(new three.CylinderGeometry(0.05, 0.05, 0.035, 24), steel);
       wheel.position.copy(pulley);
       scene.add(wheel);
@@ -152,7 +155,7 @@ export function buildFlyScene(three: T, kind: FlyKind): ExerciseScene {
       cables.push({ cable, handle, pulley });
     }
     // De pie, un pie adelante, el tronco un poco inclinado
-    man.spine.rotation.x = 0.14;
+    man.spine.rotation.x = kind === "cable-high" ? 0.24 : 0.14;
     man.legs.left.hip.rotation.set(-0.28, 0, -0.06);
     man.legs.left.knee.rotation.set(0.32, 0, 0);
     man.legs.right.hip.rotation.set(0.24, 0, 0.06);
@@ -186,9 +189,14 @@ export function buildFlyScene(three: T, kind: FlyKind): ExerciseScene {
     } else {
       arms.forEach((rig, i) => {
         const s = rig.side;
-        // Arco en abrazo: de los lados (a la altura del hombro) al frente del pecho
         const a = close * (Math.PI / 2 - 0.12);
-        target.set(s * (0.2 + 0.58 * Math.cos(a)), 1.33 - 0.15 * close, 0.08 + 0.5 * Math.sin(a));
+        if (kind === "cable-high") {
+          // Desde arriba y afuera, baja en arco hasta juntar las manos frente a la cintura
+          target.set(s * (0.1 + 0.62 * Math.cos(a)), 1.78 - 0.72 * Math.sin(a), 0.05 + 0.36 * Math.sin(a));
+        } else {
+          // Arco en abrazo: de los lados (a la altura del hombro) al frente del pecho
+          target.set(s * (0.2 + 0.58 * Math.cos(a)), 1.33 - 0.15 * close, 0.08 + 0.5 * Math.sin(a));
+        }
         pole.set(s * 0.4, -0.5, -0.8);
         solveArmIK(three, rig, target, pole);
         rig.shoulder.updateMatrixWorld(true);
@@ -200,7 +208,7 @@ export function buildFlyScene(three: T, kind: FlyKind): ExerciseScene {
         placeBetween(three, c.cable, c.pulley, tmp.clone().addScaledVector(tmp.clone().sub(c.pulley).normalize(), -0.075));
       });
     }
-    orbitCamera(three, camera, t, kind === "cable" ? CABLE_ORBIT : ORBIT);
+    orbitCamera(three, camera, t, kind === "machine" ? ORBIT : CABLE_ORBIT);
   }
 
   update(0);
