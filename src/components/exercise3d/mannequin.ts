@@ -100,7 +100,7 @@ function headShape(x: number, y: number, z: number): [number, number, number] {
   const jawTaper = 1 - 0.16 * Math.min(1, low * 1.1) ** 1.8;
   let dx = x * 0.082 * (jawTaper - 1);
   let dz = 0;
-  let dy = 0;
+  const dy = 0;
   // Nuca y cuello: la parte de atrás-abajo se recoge
   if (z < 0) dz += z * 0.098 * -0.18 * Math.min(1, low * 1.4);
   // Ángulo de la mandíbula (debajo de las orejas)
