@@ -20,6 +20,7 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   Fondos: "bodyweight",
   "Press francés con barra Z": "bar",
   "Extensión de tríceps con cuerda": "machine",
+  "Extensión de tríceps con barra recta": "machine",
   "Extensión de tríceps trasnuca": "machine",
   "Extensión de tríceps unilateral": "side",
   Dominadas: "bodyweight",

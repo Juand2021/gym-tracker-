@@ -1,0 +1,46 @@
+/**
+ * Variantes de agarre/equipo de un mismo ejercicio.
+ *
+ * Cada variante se guarda como un ejercicio con su propio nombre (así el peso,
+ * el historial y las métricas son independientes por agarre). El grupo solo
+ * sirve para mostrarlas juntas en un slide dentro de la tarjeta del ejercicio.
+ * La primera variante conserva el nombre original para no perder el historial.
+ */
+export type ExerciseVariant = {
+  /** Nombre con el que se guarda en el entreno. */
+  exercise: string;
+  /** Etiqueta corta del slide. */
+  label: string;
+};
+
+export type ExerciseVariantGroup = {
+  id: string;
+  title: string;
+  variants: ExerciseVariant[];
+};
+
+export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
+  {
+    id: "triceps-vertical",
+    title: "Extensión de tríceps vertical",
+    variants: [
+      { exercise: "Extensión de tríceps con cuerda", label: "Cuerda" },
+      { exercise: "Extensión de tríceps con barra recta", label: "Barra recta" },
+    ],
+  },
+];
+
+const GROUP_BY_EXERCISE = new Map<string, ExerciseVariantGroup>(
+  EXERCISE_VARIANT_GROUPS.flatMap((g) =>
+    g.variants.map((v) => [v.exercise, g] as const),
+  ),
+);
+
+export function getVariantGroup(exercise: string): ExerciseVariantGroup | null {
+  return GROUP_BY_EXERCISE.get(exercise) ?? null;
+}
+
+/** Ejercicio que representa al grupo en la rutina (la primera variante). */
+export function getGroupAnchor(group: ExerciseVariantGroup): string {
+  return group.variants[0].exercise;
+}

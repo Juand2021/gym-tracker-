@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  EXERCISE_VARIANT_GROUPS,
+  getGroupAnchor,
+  getVariantGroup,
+} from "./exercise-variants.ts";
+
+test("cada variante apunta a su grupo", () => {
+  for (const g of EXERCISE_VARIANT_GROUPS) {
+    for (const v of g.variants) assert.equal(getVariantGroup(v.exercise), g);
+  }
+});
+
+test("un ejercicio sin variantes no tiene grupo", () => {
+  assert.equal(getVariantGroup("Press banca"), null);
+});
+
+test("el ancla conserva el nombre histórico", () => {
+  const g = getVariantGroup("Extensión de tríceps con barra recta");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Extensión de tríceps con cuerda");
+});
+
+test("no hay ejercicios en dos grupos", () => {
+  const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
+  assert.equal(new Set(all).size, all.length);
+});

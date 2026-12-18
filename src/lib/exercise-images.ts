@@ -7,6 +7,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   Fondos: "/exercises/fondos.png",
   "Press francés con barra Z": "/exercises/press-frances-barra-z.png",
   "Extensión de tríceps con cuerda": "/exercises/extension-triceps-cuerda.png",
+  "Extensión de tríceps con barra recta": "/exercises/extension-triceps-cuerda.png",
   "Extensión de tríceps trasnuca": "/exercises/extension-triceps-trasnuca.png",
   "Extensión de tríceps unilateral": "/exercises/extension-triceps-unilateral.png",
   Dominadas: "/exercises/dominadas.png",
