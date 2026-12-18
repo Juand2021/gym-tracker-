@@ -225,8 +225,10 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   hip.add(ell(three, mats.muscle, [0.038, 0.095, 0.042], [side * 0.046, -0.335, 0.0]));
   hip.add(ell(three, mats.muscle, [0.05, 0.095, 0.046], [side * -0.004, -0.335, -0.032]));
   hip.add(limb(three, mats.shorts, 0.1, 0.092, 0.27));
-  const hem = new three.Mesh(new three.CylinderGeometry(0.096, 0.095, 0.022, 28, 1), mats.jersey);
-  hem.position.y = -0.27 + 0.011;
+  // Ribete como un aro (sin tapas): no comparte caras con el short, así no parpadea
+  const hem = new three.Mesh(new three.TorusGeometry(0.091, 0.009, 10, 36), mats.jersey);
+  hem.rotation.x = Math.PI / 2;
+  hem.position.y = -0.262;
   hip.add(hem);
   const knee = new three.Group();
   knee.position.y = -MANNEQUIN.thigh;

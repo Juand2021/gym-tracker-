@@ -23,6 +23,11 @@ export type BenchPressKind = "free" | "smith" | "machine";
 
 const BENCH_TOP = 0.44;
 const GRIP_X = 0.34;
+// Máquina sentada: rieles a los lados y manijas a la altura del pecho
+const RAIL_X = 0.46;
+const RAIL_Y = 1.13;
+const HANDLE_X = 0.27;
+const HANDLE_Y = RAIL_Y - 0.095;
 
 const LYING_ORBIT: CameraOrbit = {
   angle: 1.1,
@@ -101,7 +106,8 @@ export function buildBenchPressScene(three: T, kind: BenchPressKind): ExerciseSc
   const lying = kind !== "machine";
   let bar: THREE.Group | null = null;
   const sliders: THREE.Mesh[] = [];
-  const handles: { grip: THREE.Mesh; lever: THREE.Mesh; pivot: THREE.Vector3 }[] = [];
+  const carriages: { group: THREE.Group; cable: THREE.Mesh; drop: THREE.Mesh; side: 1 | -1 }[] = [];
+  const stackPlates: THREE.Mesh[] = [];
 
   if (lying) {
     // ── Banco plano ──────────────────────────────────────
@@ -155,17 +161,55 @@ export function buildBenchPressScene(three: T, kind: BenchPressKind): ExerciseSc
     }
   } else {
     // ── Máquina de press de pecho sentado ─────────────────
+    // Piezas rígidas: las manijas van en un carro que corre sobre rieles
+    // horizontales; un cable lleva el carro hasta la torre y sube las placas.
     scene.add(box(three, pad, [0.4, 0.07, 0.4], [0, 0.485, 0.12]));
     scene.add(box(three, pad, [0.36, 0.62, 0.07], [0, 0.9, -0.2]));
     scene.add(box(three, frame, [0.06, 0.45, 0.06], [0, 0.225, 0.12]));
-    scene.add(box(three, frame, [0.08, 1.9, 0.08], [0, 0.95, -0.3]));
-    scene.add(box(three, frame, [0.9, 0.08, 0.08], [0, 1.85, -0.3]));
-    scene.add(box(three, frame, [0.08, 0.06, 1.1], [0, 0.03, 0.05]));
-    // Torre de placas a un lado
-    scene.add(box(three, frame, [0.06, 1.7, 0.06], [-0.5, 0.85, -0.5]));
-    scene.add(box(three, frame, [0.06, 1.7, 0.06], [-0.2, 0.85, -0.5]));
-    for (let i = 0; i < 9; i++) {
-      scene.add(box(three, i === 4 ? accent : dark, [0.24, 0.045, 0.14], [-0.35, 0.1 + i * 0.05, -0.5]));
+    scene.add(box(three, frame, [0.08, 1.3, 0.08], [0, 0.65, -0.27]));
+    scene.add(box(three, frame, [0.08, 0.06, 1.4], [0, 0.03, 0.15]));
+    scene.add(box(three, frame, [1.0, 0.06, 0.08], [0, 0.03, -0.55]));
+    // Torre de placas detrás del respaldo
+    for (const x of [-0.13, 0.13]) {
+      const guide = new three.Mesh(new three.CylinderGeometry(0.012, 0.012, 1.6, 10), steel);
+      guide.position.set(x, 0.8, -0.58);
+      scene.add(guide);
+    }
+    scene.add(box(three, frame, [0.36, 0.06, 0.08], [0, 1.62, -0.58]));
+    for (let i = 0; i < 10; i++) {
+      const plate = box(three, i === 9 ? accent : dark, [0.24, 0.045, 0.13], [0, 0.08 + i * 0.05, -0.58]);
+      scene.add(plate);
+      // Las 4 placas de arriba (la carga elegida) suben con el carro
+      if (i >= 6) stackPlates.push(plate);
+    }
+    for (const s of [-1, 1]) {
+      // Riel fijo a la altura de las manos, con poste delantero y trasero
+      const rail = new three.Mesh(new three.CylinderGeometry(0.018, 0.018, 1.2, 14), steel);
+      rail.rotation.x = Math.PI / 2;
+      rail.position.set(s * RAIL_X, RAIL_Y, 0.25);
+      scene.add(rail);
+      scene.add(box(three, frame, [0.06, RAIL_Y, 0.06], [s * RAIL_X, RAIL_Y / 2, 0.85]));
+      scene.add(box(three, frame, [0.06, RAIL_Y, 0.06], [s * RAIL_X, RAIL_Y / 2, -0.35]));
+      scene.add(box(three, frame, [0.06, 0.06, 1.25], [s * RAIL_X, 0.03, 0.25]));
+      const pulley = new three.Mesh(new three.CylinderGeometry(0.045, 0.045, 0.04, 20), accent);
+      pulley.rotation.z = Math.PI / 2;
+      pulley.position.set(s * RAIL_X, RAIL_Y, -0.38);
+      scene.add(pulley);
+      scene.add(box(three, frame, [RAIL_X, 0.05, 0.05], [s * RAIL_X / 2, RAIL_Y, -0.35]));
+
+      // Carro + brazo rígido + manija vertical: se mueven como una sola pieza
+      const carriage = new three.Group();
+      carriage.add(box(three, accent, [0.075, 0.075, 0.14], [0, 0, 0]));
+      carriage.add(box(three, frame, [RAIL_X - HANDLE_X, 0.04, 0.04], [-s * (RAIL_X - HANDLE_X) / 2, 0, 0]));
+      const grip = new three.Mesh(new three.CylinderGeometry(0.017, 0.017, 0.17, 16), dark);
+      grip.position.set(-s * (RAIL_X - HANDLE_X), -0.095, 0);
+      carriage.add(grip);
+      scene.add(carriage);
+      const cable = new three.Mesh(new three.CylinderGeometry(0.006, 0.006, 1, 8), steel);
+      scene.add(cable);
+      const drop = new three.Mesh(new three.CylinderGeometry(0.006, 0.006, 1, 8), steel);
+      scene.add(drop);
+      carriages.push({ group: carriage, cable, drop, side: s as 1 | -1 });
     }
 
     // Maniquí sentado contra el respaldo
@@ -174,20 +218,6 @@ export function buildBenchPressScene(three: T, kind: BenchPressKind): ExerciseSc
     for (const leg of [man.legs.left, man.legs.right]) {
       leg.hip.rotation.set(-Math.PI / 2, 0, leg.side * 0.12);
       leg.knee.rotation.set(Math.PI / 2 - 0.1, 0, 0);
-    }
-
-    for (const s of [-1, 1]) {
-      const g = new three.Mesh(new three.CylinderGeometry(0.017, 0.017, 0.17, 16), dark);
-      scene.add(g);
-      const lever = new three.Mesh(new three.CylinderGeometry(0.022, 0.022, 1, 14), frame);
-      scene.add(lever);
-      const hub = new three.Mesh(new three.CylinderGeometry(0.05, 0.05, 0.08, 20), accent);
-      hub.rotation.z = Math.PI / 2;
-      hub.position.set(s * 0.56, 1.08, -0.32);
-      scene.add(hub);
-      scene.add(box(three, frame, [0.06, 0.06, 0.12], [s * 0.5, 1.08, -0.32]));
-      scene.add(box(three, frame, [1.06, 0.06, 0.06], [0, 1.08, -0.32]));
-      handles.push({ grip: g, lever, pivot: new three.Vector3(s * 0.56, 1.08, -0.32) });
     }
   }
 
@@ -222,20 +252,25 @@ export function buildBenchPressScene(three: T, kind: BenchPressKind): ExerciseSc
         for (const sl of sliders) sl.position.y = bar.position.y;
       }
     } else {
-      // 0 = manos junto al pecho, 1 = brazos extendidos al frente
+      // 0 = manos junto al pecho, 1 = brazos extendidos al frente.
+      // La manija sigue una recta (el riel) y las manos van pegadas a ella.
       const out = repCycle(t, 3, [0.35, 0.1, 0.4, 0.15]);
-      arms.forEach((rig, i) => {
-        target.set(rig.side * (0.3 - 0.09 * out), 1.0, 0.16 + 0.44 * out);
-        pole.set(rig.side, -0.6, -0.5);
+      const z = 0.15 + 0.42 * out;
+      carriages.forEach((c) => {
+        c.group.position.set(c.side * RAIL_X, RAIL_Y, z);
+        const rig = arms.find((r) => r.side === c.side) as ArmRig;
+        target.set(c.side * HANDLE_X, HANDLE_Y, z);
+        pole.set(c.side, -0.6, -0.5);
         solveArmIK(three, rig, target, pole);
         rig.shoulder.updateMatrixWorld(true);
-        orientFist(three, fists[i], rig, up);
-        const h = handles[i];
-        rig.grip.getWorldPosition(tmp);
-        h.grip.position.copy(tmp);
-        // Brazo de palanca: del pivote (detrás, a la altura del hombro) a la manija
-        tmp2.copy(tmp).add(new three.Vector3(rig.side * 0.09, 0.08, 0));
-        placeBetween(three, h.lever, h.pivot, tmp2);
+        orientFist(three, fists[arms.indexOf(rig)], rig, up);
+        // Cable: del carro a la polea trasera y de ahí a la torre de placas
+        const pulley = tmp.set(c.side * RAIL_X, RAIL_Y, -0.38);
+        placeBetween(three, c.cable, tmp2.set(c.side * RAIL_X, RAIL_Y, z - 0.07), pulley);
+        placeBetween(three, c.drop, pulley, tmp2.set(c.side * 0.05, 0.6 + 0.3 * out, -0.58));
+      });
+      stackPlates.forEach((p, k) => {
+        p.position.y = 0.08 + (6 + k) * 0.05 + 0.3 * out;
       });
     }
     orbitCamera(three, camera, t, lying ? LYING_ORBIT : SEATED_ORBIT);
