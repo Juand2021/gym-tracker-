@@ -107,8 +107,8 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
 
   // ── Agarre ────────────────────────────────────────────────
   const fists: Record<"left" | "right", THREE.Group> = {
-    left: buildFist(three, mats.skin, mats.deep),
-    right: buildFist(three, mats.skin, mats.deep),
+    left: buildFist(three, mats.skin, mats.deep, 1),
+    right: buildFist(three, mats.skin, mats.deep, grip === "bar" ? -1 : 1),
   };
   man.arms.left.grip.add(fists.left);
   man.arms.right.grip.add(fists.right);
@@ -154,8 +154,8 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
     scene.add(bar);
     // Puños con los dedos a lo largo de la barra
     for (const f of [fists.left, fists.right]) {
-      f.rotation.z = Math.PI / 2;
-      f.position.y = -0.005;
+      // El eje del puño queda a lo largo de la barra; el dorso, hacia la muñeca
+      f.rotation.z = -Math.PI / 2;
     }
   } else {
     for (let i = 0; i < 2; i++) {
@@ -188,7 +188,6 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
   const tmpA = new three.Vector3();
   const tmpB = new three.Vector3();
   const tmpC = new three.Vector3();
-  const up = new three.Vector3(0, 1, 0);
 
   function poseArm(rig: ArmRig, ext: number) {
     // Codo pegado al cuerpo: el brazo apenas se mueve, el antebrazo hace el trabajo.
@@ -229,10 +228,16 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
         const end = tmpC.copy(h).addScaledVector(tmpB.subVectors(h, hook.position).normalize(), 0.12);
         between(three, strands[i], hook.position, end, 1);
         stoppers[i].position.copy(end).addScaledVector(tmpB, 0.015);
-        // El puño sigue la dirección del cabo
-        const dir = tmpB.clone().normalize();
-        const worldQ = new three.Quaternion().setFromUnitVectors(up, dir.clone().negate());
+        // El puño sigue el cabo (eje Y) con el dorso hacia la muñeca (-X)
         const fist = i === 0 ? fists.left : fists.right;
+        const rig = i === 0 ? man.arms.left : man.arms.right;
+        const yAxis = tmpB.clone().normalize().negate();
+        const toWrist = rig.elbow.getWorldPosition(new three.Vector3()).sub(h).normalize();
+        const xAxis = toWrist.addScaledVector(yAxis, -toWrist.dot(yAxis)).normalize().negate();
+        const zAxis = new three.Vector3().crossVectors(xAxis, yAxis);
+        const worldQ = new three.Quaternion().setFromRotationMatrix(
+          new three.Matrix4().makeBasis(xAxis, yAxis, zAxis),
+        );
         const parent = fist.parent as THREE.Object3D;
         const parentQ = parent.getWorldQuaternion(new three.Quaternion());
         fist.quaternion.copy(parentQ.invert().multiply(worldQ));

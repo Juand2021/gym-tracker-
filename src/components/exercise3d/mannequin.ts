@@ -97,21 +97,20 @@ function headShape(x: number, y: number, z: number): [number, number, number] {
   const front = Math.max(0, z);
   const low = Math.max(0, -y);
   // Mandíbula: la parte baja se estrecha hacia el mentón, con ángulo marcado atrás
-  const jawTaper = 1 - 0.3 * Math.min(1, low * 1.15) ** 1.6;
+  const jawTaper = 1 - 0.16 * Math.min(1, low * 1.1) ** 1.8;
   let dx = x * 0.082 * (jawTaper - 1);
   let dz = 0;
   let dy = 0;
   // Nuca y cuello: la parte de atrás-abajo se recoge
   if (z < 0) dz += z * 0.098 * -0.18 * Math.min(1, low * 1.4);
   // Ángulo de la mandíbula (debajo de las orejas)
-  dx += Math.sign(x) * 0.007 * gauss(y + 0.55, 0.12) * gauss(z - 0.1, 0.35);
+  dx += Math.sign(x) * 0.01 * gauss(y + 0.55, 0.16) * gauss(z - 0.05, 0.4);
   // Mentón firme y un poco adelantado
-  dz += 0.014 * front * gauss(x, 0.28) * gauss(y + 0.78, 0.16);
-  dy -= 0.006 * front * gauss(x, 0.3) * gauss(y + 0.85, 0.15);
+  dz += 0.02 * front * gauss(x, 0.34) * gauss(y + 0.74, 0.2);
   // Arco de las cejas
   dz += 0.009 * front * gauss(y - 0.2, 0.09) * (gauss(x - 0.33, 0.2) + gauss(x + 0.33, 0.2));
   // Cuencas de los ojos
-  dz -= 0.008 * front * gauss(y - 0.05, 0.1) * (gauss(x - 0.34, 0.13) + gauss(x + 0.34, 0.13));
+  dz -= 0.004 * front * gauss(y - 0.05, 0.08) * (gauss(x - 0.34, 0.11) + gauss(x + 0.34, 0.11));
   // Pómulos
   dx += Math.sign(x) * 0.005 * gauss(y + 0.12, 0.14) * gauss(Math.abs(x) - 0.75, 0.15) * front;
   // Nariz: puente y punta
@@ -121,7 +120,8 @@ function headShape(x: number, y: number, z: number): [number, number, number] {
   dz += 0.005 * front * gauss(x, 0.22) * gauss(y + 0.5, 0.06);
   dz -= 0.004 * front * gauss(x, 0.2) * gauss(y + 0.56, 0.025);
   // Frente un poco más plana
-  dz -= 0.004 * front * gauss(y - 0.6, 0.2);
+  // Mejillas y boca llenas: el rostro no queda hundido
+  dz += 0.008 * front * gauss(y + 0.3, 0.25) * gauss(x, 0.55);
   return [dx, dy, dz];
 }
 
@@ -181,7 +181,7 @@ function buildArm(three: T, mats: Mats, side: 1 | -1): ArmRig {
   elbow.add(ell(three, mats.deep, [0.03, 0.022, 0.026], [0, -0.265, 0]));
 
   const grip = new three.Group();
-  grip.position.y = -0.3;
+  grip.position.y = -0.335;
   elbow.add(grip);
 
   return { shoulder, elbow, grip, triceps: [tLong, tLat], biceps, side };
@@ -275,8 +275,9 @@ export function buildMannequin(three: T): Mannequin {
   }
 
   // Cuello y cabeza
-  const neck = new three.Mesh(new three.CylinderGeometry(0.06, 0.068, 0.09, 24), mats.skin);
-  neck.position.set(0, at(1.56), 0.008);
+  const neck = new three.Mesh(new three.CylinderGeometry(0.058, 0.07, 0.15, 24), mats.skin);
+  neck.position.set(0, at(1.585), 0.012);
+  neck.rotation.x = 0.12;
   spine.add(neck);
   const head = new three.Group();
   head.position.set(0, at(1.705), 0.018);
@@ -287,9 +288,11 @@ export function buildMannequin(three: T): Mannequin {
     // Orejas pegadas al cráneo
     head.add(ell(three, mats.skin, [0.008, 0.026, 0.017], [s * 0.081, -0.008, -0.006], [0, s * 0.25, 0]));
     // Ojos dentro de las cuencas y cejas finas
-    head.add(ell(three, mats.hair, [0.0075, 0.0055, 0.004], [s * 0.028, 0.004, 0.09]));
+    head.add(ell(three, mats.hair, [0.0085, 0.006, 0.004], [s * 0.028, -0.002, 0.089]));
     head.add(ell(three, mats.hair, [0.017, 0.0035, 0.005], [s * 0.029, 0.02, 0.095], [0, 0, s * -0.12]));
   }
+  // Boca: labios apenas más oscuros
+  head.add(ell(three, mats.deep, [0.019, 0.0042, 0.006], [0, -0.056, 0.093]));
   // Cabello corto: casquete sobre la parte alta del cráneo
   const hair = new three.Mesh(
     new three.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.42),
@@ -311,16 +314,46 @@ export function buildMannequin(three: T): Mannequin {
   return { root, spine, arms: { left, right } };
 }
 
-/** Puño cerrado: elipsoide con nudillos y pulgar. Su eje largo es Y. */
-export function buildFist(three: T, mat: THREE.Material, deep: THREE.Material) {
+/**
+ * Puño cerrado alrededor de un agarre que pasa por el eje Y del puño.
+ * El dorso de la mano queda hacia -X (hacia la muñeca); los cuatro dedos
+ * son arcos que envuelven el agarre y el pulgar cierra por el otro lado.
+ * `thumbSide` (+1/-1) dice hacia qué extremo del eje Y queda el pulgar.
+ */
+export function buildFist(three: T, mat: THREE.Material, deep: THREE.Material, thumbSide: 1 | -1 = 1) {
   const g = new three.Group();
-  g.add(ell(three, mat, [0.04, 0.048, 0.045], [0, 0, 0]));
-  for (let i = 0; i < 4; i++) {
-    g.add(ell(three, mat, [0.045, 0.011, 0.011], [0, 0.036 - i * 0.024, 0.044]));
+  // Dorso y palma: una pieza redondeada entre la muñeca y el agarre
+  const back = ell(three, mat, [0.03, 0.046, 0.024], [-0.03, 0, 0.002]);
+  g.add(back);
+  // Dedos: índice (junto al pulgar) más grueso, meñique más fino y corto
+  const fingers = [
+    { y: 0.027, tube: 0.0092, arc: 1.42 },
+    { y: 0.009, tube: 0.0095, arc: 1.45 },
+    { y: -0.009, tube: 0.009, arc: 1.42 },
+    { y: -0.026, tube: 0.008, arc: 1.36 },
+  ];
+  for (const f of fingers) {
+    const y = f.y * thumbSide;
+    const finger = new three.Mesh(
+      new three.TorusGeometry(0.0225, f.tube, 10, 24, Math.PI * f.arc),
+      mat,
+    );
+    // Arranca en el dorso (-X), pasa por delante (+Z) y cierra atrás
+    finger.rotation.set(-Math.PI / 2, Math.PI, 0, "YXZ");
+    finger.position.y = y;
+    g.add(finger);
+    // Nudillo
+    g.add(ell(three, deep, [0.011, 0.0095, 0.0105], [-0.022, y, 0.015]));
+    // Uña/punta del dedo, apenas visible donde termina el arco
+    g.add(ell(three, deep, [0.006, f.tube * 0.8, 0.005], [-0.018, y, -0.018]));
   }
-  g.add(ell(three, deep, [0.014, 0.032, 0.016], [0, 0.0, -0.046], [0.2, 0, 0]));
-  const thumb = ell(three, mat, [0.016, 0.03, 0.016], [0.03, 0.03, 0.02], [0, 0, -0.5]);
+  // Pulgar: arco corto que cierra por detrás sobre el índice
+  const thumb = new three.Mesh(new three.TorusGeometry(0.022, 0.0095, 10, 20, Math.PI * 0.75), mat);
+  thumb.rotation.set(-Math.PI / 2, Math.PI, 0, "YXZ");
+  thumb.scale.z = -1;
+  thumb.position.y = 0.043 * thumbSide;
   g.add(thumb);
+  g.add(ell(three, mat, [0.016, 0.014, 0.014], [-0.03, 0.04 * thumbSide, -0.014]));
   return g;
 }
 
