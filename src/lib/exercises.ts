@@ -17,6 +17,8 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Press banca en máquina Smith": "bar",
   "Press de banca en máquina": "machine",
   "Press inclinado con mancuernas": "dumbbell",
+  "Press inclinado en máquina Smith": "bar",
+  "Press inclinado con barra": "bar",
   "Pec deck": "machine",
   "Cruce de poleas alto": "side",
   Fondos: "bodyweight",

@@ -4,6 +4,8 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Press banca en máquina Smith": "/exercises/press-banca.png",
   "Press de banca en máquina": "/exercises/press-banca.png",
   "Press inclinado con mancuernas": "/exercises/press-inclinado-mancuernas.png",
+  "Press inclinado en máquina Smith": "/exercises/press-inclinado-mancuernas.png",
+  "Press inclinado con barra": "/exercises/press-inclinado-mancuernas.png",
   "Pec deck": "/exercises/pec-deck.png",
   "Cruce de poleas alto": "/exercises/cruce-poleas-alto.png",
   Fondos: "/exercises/fondos.png",

@@ -30,6 +30,15 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "press-inclinado",
+    title: "Press inclinado",
+    variants: [
+      { exercise: "Press inclinado con mancuernas", label: "Mancuernas" },
+      { exercise: "Press inclinado en máquina Smith", label: "Smith" },
+      { exercise: "Press inclinado con barra", label: "Libre" },
+    ],
+  },
+  {
     id: "triceps-vertical",
     title: "Extensión de tríceps vertical",
     variants: [

@@ -40,6 +40,27 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildBenchPressScene(three, "smith");
     },
   },
+  "Press inclinado con mancuernas": {
+    label: "Animación 3D: press inclinado con mancuernas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/incline-press");
+      return (three) => m.buildInclinePressScene(three, "dumbbell");
+    },
+  },
+  "Press inclinado en máquina Smith": {
+    label: "Animación 3D: press inclinado en máquina Smith",
+    load: async () => {
+      const m = await import("@/components/exercise3d/incline-press");
+      return (three) => m.buildInclinePressScene(three, "smith");
+    },
+  },
+  "Press inclinado con barra": {
+    label: "Animación 3D: press inclinado con barra libre",
+    load: async () => {
+      const m = await import("@/components/exercise3d/incline-press");
+      return (three) => m.buildInclinePressScene(three, "free");
+    },
+  },
   "Press de banca en máquina": {
     label: "Animación 3D: press de banca en máquina sentado",
     load: async () => {

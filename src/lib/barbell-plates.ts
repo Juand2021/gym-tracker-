@@ -9,6 +9,7 @@ const KG_TO_LB = 2.2046226218;
 
 const BARBELL_EXERCISES = new Set([
   "Press banca",
+  "Press inclinado con barra",
   "Encogimiento de hombros",
   "Sentadilla libre",
   "Peso muerto rumano",

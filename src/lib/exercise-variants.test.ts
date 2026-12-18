@@ -19,6 +19,13 @@ test("press de banca agrupa libre, Smith y máquina", () => {
   assert.deepEqual(g.variants.map((v) => v.label), ["Libre", "Smith", "Máquina"]);
 });
 
+test("press inclinado agrupa mancuernas, Smith y libre", () => {
+  const g = getVariantGroup("Press inclinado con barra");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Press inclinado con mancuernas");
+  assert.deepEqual(g.variants.map((v) => v.label), ["Mancuernas", "Smith", "Libre"]);
+});
+
 test("un ejercicio sin variantes no tiene grupo", () => {
   assert.equal(getVariantGroup("Pec deck"), null);
 });
