@@ -1,4 +1,29 @@
+/**
+ * MODELO BASE de todas las animaciones de ejercicios (aprobado por Juan Diego).
+ * Cualquier ejercicio nuevo usa buildMannequin(): si se cambia aquí (medidas,
+ * músculos, uniforme), cambia en todos los ejercicios a la vez. Cada ejercicio
+ * solo aporta su equipo (máquina, barra, cuerda…) y su pose animada.
+ */
 import type * as THREE from "three";
+
+/**
+ * Medidas del maniquí en metros (≈1,80 m de alto, mirando hacia +Z, Y arriba).
+ * Las escenas de ejercicios las usan para colocar bancos, barras y poleas.
+ */
+export const MANNEQUIN = {
+  height: 1.82,
+  /** Altura del pivote del tronco (cadera). */
+  spineY: 0.97,
+  shoulder: { x: 0.215, y: 1.46 },
+  /** Hombro → codo. */
+  upperArm: 0.3,
+  /** Codo → centro del puño. */
+  forearmToGrip: 0.335,
+  hip: { x: 0.095, y: 0.93 },
+  /** Cadera → rodilla y rodilla → tobillo. */
+  thigh: 0.44,
+  shin: 0.43,
+} as const;
 
 type T = typeof THREE;
 
@@ -149,7 +174,7 @@ function limb(three: T, mat: THREE.Material, rTop: number, rBot: number, len: nu
 
 function buildArm(three: T, mats: Mats, side: 1 | -1): ArmRig {
   const shoulder = new three.Group();
-  shoulder.position.set(side * 0.215, 1.46, 0);
+  shoulder.position.set(side * MANNEQUIN.shoulder.x, MANNEQUIN.shoulder.y, 0);
 
   // Deltoides: frontal, lateral y posterior
   shoulder.add(ell(three, mats.muscle, [0.064, 0.066, 0.066], [side * 0.014, -0.028, 0]));
@@ -166,7 +191,7 @@ function buildArm(three: T, mats: Mats, side: 1 | -1): ArmRig {
   shoulder.add(tLong, tLat);
 
   const elbow = new three.Group();
-  elbow.position.y = -0.3;
+  elbow.position.y = -MANNEQUIN.upperArm;
   shoulder.add(elbow);
   elbow.add(new three.Mesh(new three.SphereGeometry(0.04, 20, 16), mats.deep));
   // Olécranon (punta del codo)
@@ -181,7 +206,7 @@ function buildArm(three: T, mats: Mats, side: 1 | -1): ArmRig {
   elbow.add(ell(three, mats.deep, [0.03, 0.022, 0.026], [0, -0.265, 0]));
 
   const grip = new three.Group();
-  grip.position.y = -0.335;
+  grip.position.y = -MANNEQUIN.forearmToGrip;
   elbow.add(grip);
 
   return { shoulder, elbow, grip, triceps: [tLong, tLat], biceps, side };
@@ -189,7 +214,7 @@ function buildArm(three: T, mats: Mats, side: 1 | -1): ArmRig {
 
 function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   const hip = new three.Group();
-  hip.position.set(side * 0.095, 0.93, 0);
+  hip.position.set(side * MANNEQUIN.hip.x, MANNEQUIN.hip.y, 0);
   hip.rotation.x = 0.03;
   // Muslo: piel; el short (blanco) lo cubre hasta media pierna
   hip.add(limb(three, mats.skin, 0.075, 0.058, 0.44));
@@ -201,7 +226,7 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   hem.position.y = -0.27 + 0.011;
   hip.add(hem);
   const knee = new three.Group();
-  knee.position.y = -0.44;
+  knee.position.y = -MANNEQUIN.thigh;
   knee.rotation.x = -0.03;
   hip.add(knee);
   knee.add(new three.Mesh(new three.SphereGeometry(0.058, 20, 16), mats.deep));
@@ -218,7 +243,7 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   knee.add(sockBand);
   // Tenis
   const foot = new three.Group();
-  foot.position.y = -0.43;
+  foot.position.y = -MANNEQUIN.shin;
   knee.add(foot);
   const shoe = new three.Mesh(new three.BoxGeometry(0.095, 0.06, 0.25), mats.shoe);
   shoe.position.set(0, -0.02, 0.05);
@@ -237,9 +262,9 @@ export function buildMannequin(three: T): Mannequin {
 
   // Tronco (se inclina como una pieza desde la cadera)
   const spine = new three.Group();
-  spine.position.y = 0.97;
+  spine.position.y = MANNEQUIN.spineY;
   root.add(spine);
-  const at = (y: number) => y - 0.97;
+  const at = (y: number) => y - MANNEQUIN.spineY;
 
   // Pelvis con short
   spine.add(ell(three, mats.shorts, [0.172, 0.118, 0.118], [0, at(0.97), 0]));
@@ -308,8 +333,8 @@ export function buildMannequin(three: T): Mannequin {
   const right = buildArm(three, mats, 1);
   spine.add(left.shoulder, right.shoulder);
   // Los hombros están en coordenadas del mundo: pásalos al espacio del tronco.
-  left.shoulder.position.y -= 0.97;
-  right.shoulder.position.y -= 0.97;
+  left.shoulder.position.y -= MANNEQUIN.spineY;
+  right.shoulder.position.y -= MANNEQUIN.spineY;
 
   return { root, spine, arms: { left, right } };
 }

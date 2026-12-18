@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { buildFist, buildMannequin, makeMaterials, type ArmRig } from "./mannequin";
+import { createStage, orbitCamera } from "./stage";
 
 type T = typeof THREE;
 
@@ -52,23 +53,9 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
   const scene = new three.Scene();
   const mats = makeMaterials(three);
 
-  // ── Luces ────────────────────────────────────────────────
-  scene.add(new three.HemisphereLight(0xdfe6ff, 0x2a1a14, 0.45));
-  const key = new three.DirectionalLight(0xfff1e0, 2.8);
-  key.position.set(2.2, 3.2, 2.6);
-  scene.add(key);
-  const rim = new three.DirectionalLight(0xff7a45, 2.2);
-  rim.position.set(-2.5, 2.2, -2.2);
-  scene.add(rim);
-  const fill = new three.DirectionalLight(0x9db4ff, 0.6);
-  fill.position.set(-2, 1, 2);
-  scene.add(fill);
+  const { steel, dark, accent } = createStage(three, scene);
 
   // ── Máquina de poleas ─────────────────────────────────────
-  const steel = new three.MeshStandardMaterial({ color: 0xaeb4bd, metalness: 0.75, roughness: 0.32 });
-  const dark = new three.MeshStandardMaterial({ color: 0x24262c, metalness: 0.4, roughness: 0.5 });
-  const accent = new three.MeshStandardMaterial({ color: 0xff7a45, metalness: 0.1, roughness: 0.45 });
-
   const tower = new three.Group();
   tower.position.set(0, 0, 0.95);
   scene.add(tower);
@@ -86,15 +73,6 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
   wheel.rotation.z = Math.PI / 2;
   wheel.position.copy(PULLEY);
   scene.add(wheel);
-
-  // Plataforma
-  const floor = new three.Mesh(new three.CylinderGeometry(1.1, 1.1, 0.04, 64), dark);
-  floor.position.set(0, -0.02, 0.35);
-  scene.add(floor);
-  const ring = new three.Mesh(new three.TorusGeometry(1.1, 0.012, 8, 96), accent);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.set(0, 0.002, 0.35);
-  scene.add(ring);
 
   // ── Cuerpo ────────────────────────────────────────────────
   const man = buildMannequin(three);
@@ -185,7 +163,6 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
 
   // ── Cámara ────────────────────────────────────────────────
   const camera = new three.PerspectiveCamera(30, 1, 0.1, 20);
-  const target = new three.Vector3(0.02, 1.2, 0.22);
 
   const tmpA = new three.Vector3();
   const tmpB = new three.Vector3();
@@ -256,11 +233,7 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
       }
     }
 
-    // Cámara: órbita lenta alrededor del ejercicio para que se lea el volumen
-    const a = 0.62 + Math.sin(t * 0.35) * 0.22;
-    const r = 2.95;
-    camera.position.set(Math.sin(a) * r, 1.55, 0.2 + Math.cos(a) * r);
-    camera.lookAt(target);
+    orbitCamera(three, camera, t);
   }
 
   function dispose() {
