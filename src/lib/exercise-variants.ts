@@ -21,6 +21,15 @@ export type ExerciseVariantGroup = {
 
 export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
   {
+    id: "press-banca",
+    title: "Press de banca",
+    variants: [
+      { exercise: "Press banca", label: "Libre" },
+      { exercise: "Press banca en máquina Smith", label: "Smith" },
+      { exercise: "Press de banca en máquina", label: "Máquina" },
+    ],
+  },
+  {
     id: "triceps-vertical",
     title: "Extensión de tríceps vertical",
     variants: [

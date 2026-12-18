@@ -65,3 +65,46 @@ export function orbitCamera(
   camera.position.set(tx + Math.sin(a) * orbit.radius, orbit.height, tz + Math.cos(a) * orbit.radius);
   camera.lookAt(new three.Vector3(tx, ty, tz));
 }
+
+function smooth(x: number) {
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+}
+
+/**
+ * Ciclo de una repetición: 0 = posición inicial, 1 = final del recorrido.
+ * `phases` son las fracciones del ciclo para ir, sostener, volver y pausar.
+ */
+export function repCycle(t: number, seconds: number, phases = [0.4, 0.1, 0.35, 0.15]) {
+  const p = (t % seconds) / seconds;
+  const [go, hold, back] = phases;
+  if (p < go) return smooth(p / go);
+  if (p < go + hold) return 1;
+  if (p < go + hold + back) return 1 - smooth((p - go - hold) / back);
+  return 0;
+}
+
+/** Coloca un cilindro de eje Y (altura `baseLen`) entre dos puntos. */
+export function placeBetween(
+  three: T,
+  mesh: THREE.Object3D,
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  baseLen = 1,
+) {
+  const dir = new three.Vector3().subVectors(b, a);
+  const len = dir.length();
+  mesh.position.copy(a).addScaledVector(dir, 0.5);
+  mesh.quaternion.setFromUnitVectors(new three.Vector3(0, 1, 0), dir.normalize());
+  mesh.scale.set(1, len / baseLen, 1);
+}
+
+export function disposeScene(scene: THREE.Scene) {
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.geometry) m.geometry.dispose();
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+    else mat?.dispose();
+  });
+}

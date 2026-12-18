@@ -40,10 +40,13 @@ export type ArmRig = {
   side: 1 | -1;
 };
 
+export type LegRig = { hip: THREE.Group; knee: THREE.Group; side: 1 | -1 };
+
 export type Mannequin = {
   root: THREE.Group;
   spine: THREE.Group;
   arms: { left: ArmRig; right: ArmRig };
+  legs: { left: LegRig; right: LegRig };
 };
 
 const SKIN = 0xb9805e;
@@ -251,14 +254,16 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   const sole = new three.Mesh(new three.BoxGeometry(0.1, 0.018, 0.26), mats.sole);
   sole.position.set(0, -0.058, 0.05);
   foot.add(sole);
-  return hip;
+  return { hip, knee, side } as LegRig;
 }
 
 export function buildMannequin(three: T): Mannequin {
   const mats = makeMaterials(three);
   const root = new three.Group();
 
-  root.add(buildLeg(three, mats, 1), buildLeg(three, mats, -1));
+  const legL = buildLeg(three, mats, -1);
+  const legR = buildLeg(three, mats, 1);
+  root.add(legL.hip, legR.hip);
 
   // Tronco (se inclina como una pieza desde la cadera)
   const spine = new three.Group();
@@ -336,7 +341,7 @@ export function buildMannequin(three: T): Mannequin {
   left.shoulder.position.y -= MANNEQUIN.spineY;
   right.shoulder.position.y -= MANNEQUIN.spineY;
 
-  return { root, spine, arms: { left, right } };
+  return { root, spine, arms: { left, right }, legs: { left: legL, right: legR } };
 }
 
 /**
@@ -394,4 +399,59 @@ function buildCrest(three: T, y: number) {
   m.position.set(0.09, y, 0.152);
   m.rotation.y = 0.16;
   return m;
+}
+
+/**
+ * IK de dos huesos: coloca el puño del brazo en `target` (mundo), con el codo
+ * apuntando hacia `pole` (dirección en el mundo). Sirve para cualquier
+ * ejercicio: basta con decir dónde van las manos.
+ */
+export function solveArmIK(
+  three: T,
+  rig: ArmRig,
+  target: THREE.Vector3,
+  pole: THREE.Vector3,
+) {
+  const L1 = MANNEQUIN.upperArm;
+  const L2 = MANNEQUIN.forearmToGrip;
+  const parent = rig.shoulder.parent as THREE.Object3D;
+  parent.updateMatrixWorld(true);
+  const S = rig.shoulder.getWorldPosition(new three.Vector3());
+  const toT = new three.Vector3().subVectors(target, S);
+  const d = Math.min(Math.max(toT.length(), 0.05), L1 + L2 - 0.001);
+  const dir = toT.normalize();
+  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const perp = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
+  const E = S.clone().addScaledVector(dir, a).addScaledVector(perp, h);
+  const H = S.clone().addScaledVector(dir, d);
+
+  const down = new three.Vector3(0, -1, 0);
+  // Hombro: su -Y apunta al codo (en el espacio del tronco)
+  const parentInv = parent.matrixWorld.clone().invert();
+  const eLocal = E.clone().applyMatrix4(parentInv).sub(rig.shoulder.position).normalize();
+  rig.shoulder.quaternion.setFromUnitVectors(down, eLocal);
+  rig.shoulder.updateMatrixWorld(true);
+  // Codo: su -Y apunta a la mano (en el espacio del hombro)
+  const shInv = rig.shoulder.matrixWorld.clone().invert();
+  const hLocal = H.applyMatrix4(shInv).sub(rig.elbow.position).normalize();
+  rig.elbow.quaternion.setFromUnitVectors(down, hLocal);
+  rig.elbow.updateMatrixWorld(true);
+}
+
+/**
+ * Orienta un puño en el mundo: su eje (Y) a lo largo del agarre y el dorso
+ * (-X) hacia la muñeca. `axis` es la dirección del agarre (barra, manija…).
+ */
+export function orientFist(three: T, fist: THREE.Object3D, rig: ArmRig, axis: THREE.Vector3) {
+  const hand = rig.grip.getWorldPosition(new three.Vector3());
+  const yAxis = axis.clone().normalize();
+  const toWrist = rig.elbow.getWorldPosition(new three.Vector3()).sub(hand).normalize();
+  const xAxis = toWrist.addScaledVector(yAxis, -toWrist.dot(yAxis)).normalize().negate();
+  const zAxis = new three.Vector3().crossVectors(xAxis, yAxis);
+  const worldQ = new three.Quaternion().setFromRotationMatrix(
+    new three.Matrix4().makeBasis(xAxis, yAxis, zAxis),
+  );
+  const parentQ = (fist.parent as THREE.Object3D).getWorldQuaternion(new three.Quaternion());
+  fist.quaternion.copy(parentQ.invert().multiply(worldQ));
 }

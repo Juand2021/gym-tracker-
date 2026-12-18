@@ -14,6 +14,8 @@ export type LoadMode = "bar" | "dumbbell" | "side" | "machine" | "bodyweight";
 
 const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Press banca": "bar",
+  "Press banca en máquina Smith": "bar",
+  "Press de banca en máquina": "machine",
   "Press inclinado con mancuernas": "dumbbell",
   "Pec deck": "machine",
   "Cruce de poleas alto": "side",

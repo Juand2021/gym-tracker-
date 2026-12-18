@@ -1,6 +1,8 @@
 /** Miniaturas locales con estilo unificado para la rutina. */
 export const EXERCISE_IMAGES: Record<string, string> = {
   "Press banca": "/exercises/press-banca.png",
+  "Press banca en máquina Smith": "/exercises/press-banca.png",
+  "Press de banca en máquina": "/exercises/press-banca.png",
   "Press inclinado con mancuernas": "/exercises/press-inclinado-mancuernas.png",
   "Pec deck": "/exercises/pec-deck.png",
   "Cruce de poleas alto": "/exercises/cruce-poleas-alto.png",

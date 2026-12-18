@@ -22,9 +22,18 @@ const CABLE_STACK = {
   largeCount: 8,
 } as const;
 
+/** Placas típicas de una máquina de press de pecho sentado. */
+const CHEST_PRESS_STACK = {
+  smallKg: 2.5,
+  smallCount: 2,
+  largeKg: 5,
+  largeCount: 18,
+} as const;
+
 /** Stacks con selector visual. Whitelist por ejercicio. */
 export const MACHINE_STACKS: MachineStackConfig[] = [
   { exercise: "Jalón al pecho", ...CABLE_STACK },
+  { exercise: "Press de banca en máquina", ...CHEST_PRESS_STACK },
   { exercise: "Remo unilateral con agarre de polea", ...CABLE_STACK },
   { exercise: "Remo unilateral (agarre al tronco)", ...CABLE_STACK },
   { exercise: "Face pull", ...CABLE_STACK },

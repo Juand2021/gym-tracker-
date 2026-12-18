@@ -12,8 +12,15 @@ test("cada variante apunta a su grupo", () => {
   }
 });
 
+test("press de banca agrupa libre, Smith y máquina", () => {
+  const g = getVariantGroup("Press banca en máquina Smith");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Press banca");
+  assert.deepEqual(g.variants.map((v) => v.label), ["Libre", "Smith", "Máquina"]);
+});
+
 test("un ejercicio sin variantes no tiene grupo", () => {
-  assert.equal(getVariantGroup("Press banca"), null);
+  assert.equal(getVariantGroup("Pec deck"), null);
 });
 
 test("el ancla conserva el nombre histórico", () => {

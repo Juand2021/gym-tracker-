@@ -6,21 +6,52 @@
  * corre mientras la tarjeta está a la vista (ahorra batería y contextos WebGL).
  */
 import { useEffect, useRef } from "react";
-import type { ExerciseScene, PushdownGrip } from "@/components/exercise3d/pushdown";
+import type { ExerciseScene } from "@/components/exercise3d/pushdown";
 
-const ANIMATIONS: Record<string, { kind: "pushdown"; grip: PushdownGrip }> = {
-  "Extensión de tríceps con cuerda": { kind: "pushdown", grip: "rope" },
-  "Extensión de tríceps con barra recta": { kind: "pushdown", grip: "bar" },
+type Three = typeof import("three");
+
+/** Ejercicio → escena 3D (todas usan el mismo maniquí base). */
+const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Three) => ExerciseScene> }> = {
+  "Extensión de tríceps con cuerda": {
+    label: "Animación 3D: extensión de tríceps con cuerda",
+    load: async () => {
+      const m = await import("@/components/exercise3d/pushdown");
+      return (three) => m.buildPushdownScene(three, "rope");
+    },
+  },
+  "Extensión de tríceps con barra recta": {
+    label: "Animación 3D: extensión de tríceps con barra recta",
+    load: async () => {
+      const m = await import("@/components/exercise3d/pushdown");
+      return (three) => m.buildPushdownScene(three, "bar");
+    },
+  },
+  "Press banca": {
+    label: "Animación 3D: press de banca con barra libre",
+    load: async () => {
+      const m = await import("@/components/exercise3d/bench-press");
+      return (three) => m.buildBenchPressScene(three, "free");
+    },
+  },
+  "Press banca en máquina Smith": {
+    label: "Animación 3D: press de banca en máquina Smith",
+    load: async () => {
+      const m = await import("@/components/exercise3d/bench-press");
+      return (three) => m.buildBenchPressScene(three, "smith");
+    },
+  },
+  "Press de banca en máquina": {
+    label: "Animación 3D: press de banca en máquina sentado",
+    load: async () => {
+      const m = await import("@/components/exercise3d/bench-press");
+      return (three) => m.buildBenchPressScene(three, "machine");
+    },
+  },
 };
 
 export function hasExerciseAnimation(exercise: string): boolean {
   return exercise in ANIMATIONS;
 }
-
-const LABELS: Record<PushdownGrip, string> = {
-  rope: "Animación 3D: extensión de tríceps con cuerda",
-  bar: "Animación 3D: extensión de tríceps con barra recta",
-};
 
 export function ExerciseAnimation({ exercise }: { exercise: string }) {
   const def = ANIMATIONS[exercise];
@@ -37,10 +68,10 @@ export function ExerciseAnimation({ exercise }: { exercise: string }) {
       const { RoomEnvironment } = await import(
         "three/examples/jsm/environments/RoomEnvironment.js"
       );
-      const { buildPushdownScene } = await import("@/components/exercise3d/pushdown");
+      const build = await def.load();
       if (disposed || !host) return;
 
-      const built: ExerciseScene = buildPushdownScene(three, def.grip);
+      const built: ExerciseScene = build(three);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       let renderer: import("three").WebGLRenderer | null = null;
@@ -65,7 +96,7 @@ export function ExerciseAnimation({ exercise }: { exercise: string }) {
         canvas = document.createElement("canvas");
         canvas.className = "ex-anim-canvas";
         canvas.setAttribute("role", "img");
-        canvas.setAttribute("aria-label", LABELS[def.grip]);
+        canvas.setAttribute("aria-label", def.label);
         host.appendChild(canvas);
         renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
