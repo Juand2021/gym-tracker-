@@ -26,8 +26,14 @@ test("press inclinado agrupa mancuernas, Smith y libre", () => {
   assert.deepEqual(g.variants.map((v) => v.label), ["Mancuernas", "Smith", "Libre"]);
 });
 
+test("pec deck agrupa máquina y poleas", () => {
+  const g = getVariantGroup("Aperturas con poleas");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Pec deck");
+});
+
 test("un ejercicio sin variantes no tiene grupo", () => {
-  assert.equal(getVariantGroup("Pec deck"), null);
+  assert.equal(getVariantGroup("Fondos"), null);
 });
 
 test("el ancla conserva el nombre histórico", () => {

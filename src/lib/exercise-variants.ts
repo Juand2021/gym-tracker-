@@ -39,6 +39,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "pec-deck",
+    title: "Pec deck",
+    variants: [
+      { exercise: "Pec deck", label: "Máquina" },
+      { exercise: "Aperturas con poleas", label: "Poleas" },
+    ],
+  },
+  {
     id: "triceps-vertical",
     title: "Extensión de tríceps vertical",
     variants: [

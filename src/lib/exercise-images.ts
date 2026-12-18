@@ -8,6 +8,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Press inclinado con barra": "/exercises/press-inclinado-mancuernas.png",
   "Pec deck": "/exercises/pec-deck.png",
   "Cruce de poleas alto": "/exercises/cruce-poleas-alto.png",
+  "Aperturas con poleas": "/exercises/cruce-poleas-alto.png",
   Fondos: "/exercises/fondos.png",
   "Press francés con barra Z": "/exercises/press-frances-barra-z.png",
   "Extensión de tríceps con cuerda": "/exercises/extension-triceps-cuerda.png",

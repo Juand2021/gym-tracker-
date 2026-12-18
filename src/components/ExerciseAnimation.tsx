@@ -61,6 +61,20 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildInclinePressScene(three, "free");
     },
   },
+  "Pec deck": {
+    label: "Animación 3D: pec deck en máquina",
+    load: async () => {
+      const m = await import("@/components/exercise3d/fly");
+      return (three) => m.buildFlyScene(three, "machine");
+    },
+  },
+  "Aperturas con poleas": {
+    label: "Animación 3D: aperturas de pie con poleas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/fly");
+      return (three) => m.buildFlyScene(three, "cable");
+    },
+  },
   "Press de banca en máquina": {
     label: "Animación 3D: press de banca en máquina sentado",
     load: async () => {
