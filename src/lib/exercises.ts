@@ -27,6 +27,7 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Extensión de tríceps con cuerda": "machine",
   "Extensión de tríceps con barra recta": "machine",
   "Extensión de tríceps trasnuca": "machine",
+  "Extensión de tríceps trasnuca con barra recta": "machine",
   "Extensión de tríceps unilateral": "side",
   Dominadas: "bodyweight",
   "Jalón al pecho": "machine",

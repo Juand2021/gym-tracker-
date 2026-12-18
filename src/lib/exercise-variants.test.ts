@@ -42,6 +42,12 @@ test("el ancla conserva el nombre histórico", () => {
   assert.equal(getGroupAnchor(g), "Extensión de tríceps con cuerda");
 });
 
+test("la trasnuca con barra recta comparte grupo con la de cuerda", () => {
+  const g = getVariantGroup("Extensión de tríceps trasnuca con barra recta");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Extensión de tríceps trasnuca");
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

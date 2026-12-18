@@ -75,6 +75,20 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildFlyScene(three, "cable");
     },
   },
+  "Extensión de tríceps trasnuca": {
+    label: "Animación 3D: extensión de tríceps trasnuca con cuerda",
+    load: async () => {
+      const m = await import("@/components/exercise3d/overhead-extension");
+      return (three) => m.buildOverheadExtensionScene(three, "rope");
+    },
+  },
+  "Extensión de tríceps trasnuca con barra recta": {
+    label: "Animación 3D: extensión de tríceps trasnuca con barra recta",
+    load: async () => {
+      const m = await import("@/components/exercise3d/overhead-extension");
+      return (three) => m.buildOverheadExtensionScene(three, "bar");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

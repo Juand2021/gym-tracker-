@@ -54,6 +54,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
       { exercise: "Extensión de tríceps con barra recta", label: "Barra recta" },
     ],
   },
+  {
+    id: "triceps-trasnuca",
+    title: "Extensión de tríceps trasnuca",
+    variants: [
+      { exercise: "Extensión de tríceps trasnuca", label: "Cuerda" },
+      { exercise: "Extensión de tríceps trasnuca con barra recta", label: "Barra recta" },
+    ],
+  },
 ];
 
 const GROUP_BY_EXERCISE = new Map<string, ExerciseVariantGroup>(

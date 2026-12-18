@@ -14,6 +14,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Extensión de tríceps con cuerda": "/exercises/extension-triceps-cuerda.png",
   "Extensión de tríceps con barra recta": "/exercises/extension-triceps-cuerda.png",
   "Extensión de tríceps trasnuca": "/exercises/extension-triceps-trasnuca.png",
+  "Extensión de tríceps trasnuca con barra recta": "/exercises/extension-triceps-trasnuca.png",
   "Extensión de tríceps unilateral": "/exercises/extension-triceps-unilateral.png",
   Dominadas: "/exercises/dominadas.png",
   "Jalón al pecho": "/exercises/jalon-pecho.png",
