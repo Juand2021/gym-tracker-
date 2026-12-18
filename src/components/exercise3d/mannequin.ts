@@ -30,7 +30,9 @@ export function makeMaterials(three: T) {
     skin: new three.MeshStandardMaterial({ color: SKIN, roughness: 0.6, metalness: 0 }),
     muscle: new three.MeshStandardMaterial({ color: MUSCLE, roughness: 0.52, metalness: 0 }),
     deep: new three.MeshStandardMaterial({ color: DEEP, roughness: 0.65, metalness: 0 }),
-    shorts: new three.MeshStandardMaterial({ color: 0x1b1c22, roughness: 0.85 }),
+    shorts: new three.MeshStandardMaterial({ color: 0xf2f2f4, roughness: 0.8 }),
+    jersey: new three.MeshStandardMaterial({ color: 0xc8141b, roughness: 0.72 }),
+    white: new three.MeshStandardMaterial({ color: 0xf6f6f8, roughness: 0.7 }),
     shoe: new three.MeshStandardMaterial({ color: 0xe9e9ee, roughness: 0.6 }),
     sole: new three.MeshStandardMaterial({ color: 0xff7a45, roughness: 0.6 }),
     hair: new three.MeshStandardMaterial({ color: 0x1d140f, roughness: 0.9 }),
@@ -105,12 +107,15 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   const hip = new three.Group();
   hip.position.set(side * 0.095, 0.93, 0);
   hip.rotation.x = 0.03;
-  // Muslo: piel + short corto; los cuádriceps asoman bajo el short
+  // Muslo: piel; el short (blanco) lo cubre hasta media pierna
   hip.add(limb(three, mats.skin, 0.075, 0.058, 0.44));
-  hip.add(ell(three, mats.muscle, [0.062, 0.13, 0.062], [side * 0.008, -0.31, 0.022]));
-  hip.add(ell(three, mats.muscle, [0.04, 0.12, 0.046], [side * 0.048, -0.3, 0.0]));
-  hip.add(ell(three, mats.muscle, [0.055, 0.12, 0.05], [side * -0.004, -0.3, -0.036]));
-  hip.add(limb(three, mats.shorts, 0.092, 0.084, 0.25));
+  hip.add(ell(three, mats.muscle, [0.058, 0.1, 0.058], [side * 0.008, -0.345, 0.02]));
+  hip.add(ell(three, mats.muscle, [0.038, 0.095, 0.042], [side * 0.046, -0.335, 0.0]));
+  hip.add(ell(three, mats.muscle, [0.05, 0.095, 0.046], [side * -0.004, -0.335, -0.032]));
+  hip.add(limb(three, mats.shorts, 0.1, 0.092, 0.27));
+  const hem = new three.Mesh(new three.CylinderGeometry(0.096, 0.095, 0.022, 28, 1), mats.jersey);
+  hem.position.y = -0.27 + 0.011;
+  hip.add(hem);
   const knee = new three.Group();
   knee.position.y = -0.44;
   knee.rotation.x = -0.03;
@@ -120,6 +125,13 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   // Gemelos
   knee.add(ell(three, mats.muscle, [0.05, 0.11, 0.052], [side * 0.018, -0.13, -0.034]));
   knee.add(ell(three, mats.muscle, [0.04, 0.1, 0.045], [side * -0.012, -0.14, -0.03]));
+  // Medias rojas con franja blanca
+  const sock = limb(three, mats.jersey, 0.05, 0.04, 0.2);
+  sock.position.y = -0.22 - 0.1;
+  knee.add(sock);
+  const sockBand = new three.Mesh(new three.CylinderGeometry(0.0505, 0.0505, 0.02, 24), mats.white);
+  sockBand.position.y = -0.235;
+  knee.add(sockBand);
   // Tenis
   const foot = new three.Group();
   foot.position.y = -0.43;
@@ -146,33 +158,39 @@ export function buildMannequin(three: T): Mannequin {
   const at = (y: number) => y - 0.97;
 
   // Pelvis con short
-  spine.add(ell(three, mats.shorts, [0.17, 0.115, 0.115], [0, at(0.97), 0]));
-  // Abdomen y caja torácica en V
-  spine.add(ell(three, mats.skin, [0.145, 0.17, 0.095], [0, at(1.13), 0]));
-  spine.add(ell(three, mats.skin, [0.2, 0.21, 0.125], [0, at(1.35), -0.005]));
-  // Abdominales (tableta)
-  for (const [y, w] of [
-    [1.2, 0.036],
-    [1.14, 0.038],
-    [1.08, 0.036],
-  ] as const) {
-    for (const s of [-1, 1]) {
-      spine.add(ell(three, mats.muscle, [w, 0.026, 0.02], [s * 0.04, at(y), 0.088]));
-    }
-  }
-  // Oblicuos
+  spine.add(ell(three, mats.shorts, [0.172, 0.118, 0.118], [0, at(0.97), 0]));
+  const waist = new three.Mesh(new three.CylinderGeometry(0.158, 0.168, 0.03, 32), mats.jersey);
+  waist.scale.z = 0.72;
+  waist.position.y = at(1.05);
+  spine.add(waist);
+  // Camiseta sin mangas (esqueleto): abdomen y caja torácica
+  spine.add(ell(three, mats.jersey, [0.15, 0.17, 0.104], [0, at(1.13), 0]));
+  spine.add(ell(three, mats.jersey, [0.205, 0.215, 0.138], [0, at(1.35), -0.005]));
+  // Oblicuos y pectorales marcan la tela
   for (const s of [-1, 1]) {
-    spine.add(ell(three, mats.muscle, [0.04, 0.1, 0.07], [s * 0.115, at(1.15), 0.0], [0, 0, s * -0.15]));
+    spine.add(ell(three, mats.jersey, [0.04, 0.1, 0.078], [s * 0.118, at(1.15), 0.0], [0, 0, s * -0.15]));
+    spine.add(ell(three, mats.jersey, [0.09, 0.075, 0.05], [s * 0.088, at(1.385), 0.095], [0.1, s * -0.12, s * 0.05]));
   }
-  // Pectorales
+  // Dorsales: ensanchan la espalda en V
   for (const s of [-1, 1]) {
-    spine.add(ell(three, mats.muscle, [0.105, 0.085, 0.055], [s * 0.093, at(1.385), 0.088], [0.1, s * -0.12, s * 0.05]));
+    spine.add(ell(three, mats.jersey, [0.058, 0.16, 0.05], [s * 0.165, at(1.3), -0.07], [0, 0, s * 0.18]));
   }
-  // Dorsales (ensanchan la espalda) y trapecio
+  // Cuello de la camiseta y vivos blancos
+  const collar = new three.Mesh(new three.TorusGeometry(0.075, 0.012, 10, 32), mats.white);
+  collar.rotation.x = Math.PI / 2 - 0.25;
+  collar.scale.set(1, 1.1, 1);
+  collar.position.set(0, at(1.52), 0.025);
+  spine.add(collar);
   for (const s of [-1, 1]) {
-    spine.add(ell(three, mats.muscle, [0.075, 0.17, 0.06], [s * 0.16, at(1.3), -0.07], [0, 0, s * 0.18]));
+    const trim = new three.Mesh(new three.TorusGeometry(0.072, 0.009, 8, 28), mats.white);
+    trim.rotation.y = Math.PI / 2;
+    trim.scale.set(1, 1.1, 0.8);
+    trim.position.set(s * 0.178, at(1.43), 0);
+    spine.add(trim);
   }
-  spine.add(ell(three, mats.muscle, [0.13, 0.06, 0.075], [0, at(1.5), -0.04]));
+  // Escudo en el pecho (lado izquierdo del jugador)
+  spine.add(buildCrest(three, at(1.405)));
+  spine.add(ell(three, mats.skin, [0.13, 0.06, 0.075], [0, at(1.5), -0.04]));
   for (const s of [-1, 1]) {
     spine.add(ell(three, mats.muscle, [0.07, 0.04, 0.06], [s * 0.1, at(1.52), -0.015], [0, 0, s * 0.5]));
   }
@@ -218,4 +236,43 @@ export function buildFist(three: T, mat: THREE.Material, deep: THREE.Material) {
   const thumb = ell(three, mat, [0.016, 0.03, 0.016], [0.03, 0.03, 0.02], [0, 0, -0.5]);
   g.add(thumb);
   return g;
+}
+
+/** Escudo aproximado (rojo y blanco) dibujado en un canvas; no es el escudo oficial. */
+function buildCrest(three: T, y: number) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 300;
+  const g = c.getContext("2d")!;
+  const shield = new Path2D(
+    "M128 8 C170 28 214 30 244 28 L244 150 C244 220 190 266 128 292 C66 266 12 220 12 150 L12 28 C42 30 86 28 128 8 Z",
+  );
+  g.fillStyle = "#f6f6f8";
+  g.fill(shield);
+  g.save();
+  g.clip(shield);
+  g.fillStyle = "#c8141b";
+  g.fillRect(0, 0, 256, 150);
+  g.fillRect(128, 150, 128, 160);
+  g.restore();
+  g.lineWidth = 12;
+  g.strokeStyle = "#f6f6f8";
+  g.stroke(shield);
+  g.lineWidth = 5;
+  g.strokeStyle = "#7c0b10";
+  g.stroke(shield);
+  g.fillStyle = "#f6f6f8";
+  g.font = "bold 92px Arial, sans-serif";
+  g.textAlign = "center";
+  g.fillText("SF", 128, 120);
+  const tex = new three.CanvasTexture(c);
+  tex.colorSpace = three.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const m = new three.Mesh(
+    new three.PlaneGeometry(0.07, 0.082),
+    new three.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.7 }),
+  );
+  m.position.set(0.09, y, 0.152);
+  m.rotation.y = 0.16;
+  return m;
 }
