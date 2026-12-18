@@ -15,8 +15,10 @@ export type ExerciseScene = {
 
 // Recorrido del codo (radianes). 0 = brazo recto hacia abajo, negativo = antebrazo hacia delante.
 const ELBOW_TOP = -2.0;
-const ELBOW_BOTTOM = -0.05;
+const ELBOW_BOTTOM = -0.2;
 const CYCLE = 2.8;
+// Frente del cuerpo (z del mundo) que el agarre no debe cruzar, con margen para la cuerda.
+const BODY_FRONT = { hipTop: 1.08, hips: 0.2, torso: 0.19 };
 
 function smooth(x: number) {
   const c = Math.min(1, Math.max(0, x));
@@ -191,7 +193,7 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
 
   function poseArm(rig: ArmRig, ext: number) {
     // Codo pegado al cuerpo: el brazo apenas se mueve, el antebrazo hace el trabajo.
-    rig.shoulder.rotation.x = -0.12 + 0.14 * ext;
+    rig.shoulder.rotation.x = -0.14 + 0.06 * ext;
     rig.shoulder.rotation.z = rig.side * (grip === "rope" ? 0.05 : 0.03);
     rig.elbow.rotation.x = ELBOW_TOP + (ELBOW_BOTTOM - ELBOW_TOP) * ext;
     // En la cuerda las muñecas se abren al final del recorrido
@@ -209,8 +211,17 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
     man.spine.rotation.x = 0.1 + 0.03 * ext;
     scene.updateMatrixWorld(true);
 
-    man.arms.left.grip.getWorldPosition(hand.left);
-    man.arms.right.grip.getWorldPosition(hand.right);
+    // Colisión simple con el cuerpo: si las manos (y con ellas la cuerda o la
+    // barra) se meten en la cadera, los brazos se adelantan hasta quedar fuera.
+    for (let k = 0; k < 8; k++) {
+      man.arms.left.grip.getWorldPosition(hand.left);
+      man.arms.right.grip.getWorldPosition(hand.right);
+      const minZ = Math.min(hand.left.z, hand.right.z);
+      const limit = hand.left.y < BODY_FRONT.hipTop ? BODY_FRONT.hips : BODY_FRONT.torso;
+      if (minZ >= limit) break;
+      for (const rig of [man.arms.left, man.arms.right]) rig.shoulder.rotation.x -= 0.035;
+      scene.updateMatrixWorld(true);
+    }
     tmpA.addVectors(hand.left, hand.right).multiplyScalar(0.5);
 
     if (grip === "bar" && bar) {
@@ -221,6 +232,7 @@ export function buildPushdownScene(three: T, grip: PushdownGrip): ExerciseScene 
     } else {
       // Cuerda: argolla arriba y dos cabos que salen a cada mano
       hook.position.copy(tmpA).add(tmpB.set(0, 0.2, 0));
+      hook.position.z = Math.max(hook.position.z, BODY_FRONT.torso + 0.03);
       between(three, cable, PULLEY, hook.position, CABLE_LEN);
       const hands = [hand.left, hand.right];
       for (let i = 0; i < 2; i++) {

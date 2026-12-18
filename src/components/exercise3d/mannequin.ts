@@ -357,39 +357,14 @@ export function buildFist(three: T, mat: THREE.Material, deep: THREE.Material, t
   return g;
 }
 
-/** Escudo aproximado (rojo y blanco) dibujado en un canvas; no es el escudo oficial. */
+/** Escudo de Independiente Santa Fe (imagen en public/exercises) sobre el pecho izquierdo. */
 function buildCrest(three: T, y: number) {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 300;
-  const g = c.getContext("2d")!;
-  const shield = new Path2D(
-    "M128 8 C170 28 214 30 244 28 L244 150 C244 220 190 266 128 292 C66 266 12 220 12 150 L12 28 C42 30 86 28 128 8 Z",
-  );
-  g.fillStyle = "#f6f6f8";
-  g.fill(shield);
-  g.save();
-  g.clip(shield);
-  g.fillStyle = "#c8141b";
-  g.fillRect(0, 0, 256, 150);
-  g.fillRect(128, 150, 128, 160);
-  g.restore();
-  g.lineWidth = 12;
-  g.strokeStyle = "#f6f6f8";
-  g.stroke(shield);
-  g.lineWidth = 5;
-  g.strokeStyle = "#7c0b10";
-  g.stroke(shield);
-  g.fillStyle = "#f6f6f8";
-  g.font = "bold 92px Arial, sans-serif";
-  g.textAlign = "center";
-  g.fillText("SF", 128, 120);
-  const tex = new three.CanvasTexture(c);
+  const tex = new three.TextureLoader().load("/exercises/escudo-santa-fe.png");
   tex.colorSpace = three.SRGBColorSpace;
   tex.anisotropy = 4;
   const m = new three.Mesh(
-    new three.PlaneGeometry(0.07, 0.082),
-    new three.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.7 }),
+    new three.PlaneGeometry(0.068, 0.087),
+    new three.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.4, roughness: 0.7 }),
   );
   m.position.set(0.09, y, 0.152);
   m.rotation.y = 0.16;
