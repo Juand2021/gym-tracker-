@@ -41,6 +41,90 @@ export function makeMaterials(three: T) {
 
 type Mats = ReturnType<typeof makeMaterials>;
 
+const gauss = (v: number, sigma: number) => Math.exp(-(v * v) / (2 * sigma * sigma));
+
+/**
+ * Esfera esculpida: cada vértice (en coordenadas de la esfera unidad) se escala
+ * por los radios y luego se desplaza con `shape`. Así cara y pecho son una sola
+ * superficie suave en vez de bolas pegadas.
+ */
+function sculpt(
+  three: T,
+  mat: THREE.Material,
+  r: [number, number, number],
+  p: [number, number, number],
+  shape: (x: number, y: number, z: number) => [number, number, number],
+  segments: [number, number] = [64, 48],
+) {
+  const geo = new three.SphereGeometry(1, segments[0], segments[1]);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const [dx, dy, dz] = shape(x, y, z);
+    pos.setXYZ(i, x * r[0] + dx, y * r[1] + dy, z * r[2] + dz);
+  }
+  geo.computeVertexNormals();
+  const m = new three.Mesh(geo, mat);
+  m.position.set(p[0], p[1], p[2]);
+  return m;
+}
+
+/**
+ * Tronco bajo la camiseta: pectorales que bajan en una placa con borde inferior
+ * definido, surco del esternón, hombros redondeados y espalda en V (dorsales).
+ */
+function chestShape(x: number, y: number, z: number): [number, number, number] {
+  const front = Math.max(0, z);
+  const back = Math.max(0, -z);
+  const ax = Math.abs(x);
+  // Pectoral: abultado arriba y con un borde inferior más marcado
+  const dyPec = y - 0.2;
+  const vert = dyPec < 0 ? gauss(dyPec, 0.17) : gauss(dyPec, 0.32);
+  let dz = 0.04 * front * gauss(ax - 0.42, 0.3) * vert;
+  // Surco del esternón
+  dz -= 0.007 * front * gauss(x, 0.07) * gauss(y - 0.15, 0.35);
+  // Dorsales: la espalda se abre bajo las axilas
+  const dx = Math.sign(x) * 0.022 * gauss(y - 0.05, 0.3) * gauss(z + 0.25, 0.45) * Math.min(1, ax * 1.4);
+  // Espalda alta un poco más llena
+  dz -= 0.008 * back * gauss(y - 0.35, 0.3);
+  return [dx, 0, dz];
+}
+
+/** Cabeza en una sola pieza: cráneo, mandíbula marcada, mentón, pómulos, cejas, nariz y labios. */
+function headShape(x: number, y: number, z: number): [number, number, number] {
+  const front = Math.max(0, z);
+  const low = Math.max(0, -y);
+  // Mandíbula: la parte baja se estrecha hacia el mentón, con ángulo marcado atrás
+  const jawTaper = 1 - 0.3 * Math.min(1, low * 1.15) ** 1.6;
+  let dx = x * 0.082 * (jawTaper - 1);
+  let dz = 0;
+  let dy = 0;
+  // Nuca y cuello: la parte de atrás-abajo se recoge
+  if (z < 0) dz += z * 0.098 * -0.18 * Math.min(1, low * 1.4);
+  // Ángulo de la mandíbula (debajo de las orejas)
+  dx += Math.sign(x) * 0.007 * gauss(y + 0.55, 0.12) * gauss(z - 0.1, 0.35);
+  // Mentón firme y un poco adelantado
+  dz += 0.014 * front * gauss(x, 0.28) * gauss(y + 0.78, 0.16);
+  dy -= 0.006 * front * gauss(x, 0.3) * gauss(y + 0.85, 0.15);
+  // Arco de las cejas
+  dz += 0.009 * front * gauss(y - 0.2, 0.09) * (gauss(x - 0.33, 0.2) + gauss(x + 0.33, 0.2));
+  // Cuencas de los ojos
+  dz -= 0.008 * front * gauss(y - 0.05, 0.1) * (gauss(x - 0.34, 0.13) + gauss(x + 0.34, 0.13));
+  // Pómulos
+  dx += Math.sign(x) * 0.005 * gauss(y + 0.12, 0.14) * gauss(Math.abs(x) - 0.75, 0.15) * front;
+  // Nariz: puente y punta
+  dz += 0.02 * front * gauss(x, 0.09) * gauss(y + 0.18, 0.16);
+  dz += 0.01 * front * gauss(x, 0.12) * gauss(y + 0.32, 0.07);
+  // Labios y surco de la boca
+  dz += 0.005 * front * gauss(x, 0.22) * gauss(y + 0.5, 0.06);
+  dz -= 0.004 * front * gauss(x, 0.2) * gauss(y + 0.56, 0.025);
+  // Frente un poco más plana
+  dz -= 0.004 * front * gauss(y - 0.6, 0.2);
+  return [dx, dy, dz];
+}
+
 /** Elipsoide: la base de todos los músculos. */
 function ell(
   three: T,
@@ -68,7 +152,7 @@ function buildArm(three: T, mats: Mats, side: 1 | -1): ArmRig {
   shoulder.position.set(side * 0.215, 1.46, 0);
 
   // Deltoides: frontal, lateral y posterior
-  shoulder.add(ell(three, mats.muscle, [0.066, 0.075, 0.068], [side * 0.012, -0.01, 0]));
+  shoulder.add(ell(three, mats.muscle, [0.064, 0.066, 0.066], [side * 0.014, -0.028, 0]));
   shoulder.add(ell(three, mats.muscle, [0.05, 0.075, 0.05], [side * 0.005, -0.03, 0.04], [0.2, 0, 0]));
   shoulder.add(ell(three, mats.muscle, [0.05, 0.07, 0.048], [side * 0.005, -0.03, -0.04], [-0.2, 0, 0]));
 
@@ -165,15 +249,10 @@ export function buildMannequin(three: T): Mannequin {
   spine.add(waist);
   // Camiseta sin mangas (esqueleto): abdomen y caja torácica
   spine.add(ell(three, mats.jersey, [0.15, 0.17, 0.104], [0, at(1.13), 0]));
-  spine.add(ell(three, mats.jersey, [0.205, 0.215, 0.138], [0, at(1.35), -0.005]));
-  // Oblicuos y pectorales marcan la tela
+  spine.add(sculpt(three, mats.jersey, [0.2, 0.215, 0.132], [0, at(1.35), -0.005], chestShape));
+  // Oblicuos marcan la tela a los lados
   for (const s of [-1, 1]) {
     spine.add(ell(three, mats.jersey, [0.04, 0.1, 0.078], [s * 0.118, at(1.15), 0.0], [0, 0, s * -0.15]));
-    spine.add(ell(three, mats.jersey, [0.09, 0.075, 0.05], [s * 0.088, at(1.385), 0.095], [0.1, s * -0.12, s * 0.05]));
-  }
-  // Dorsales: ensanchan la espalda en V
-  for (const s of [-1, 1]) {
-    spine.add(ell(three, mats.jersey, [0.058, 0.16, 0.05], [s * 0.165, at(1.3), -0.07], [0, 0, s * 0.18]));
   }
   // Cuello de la camiseta y vivos blancos
   const collar = new three.Mesh(new three.TorusGeometry(0.075, 0.012, 10, 32), mats.white);
@@ -182,37 +261,44 @@ export function buildMannequin(three: T): Mannequin {
   collar.position.set(0, at(1.52), 0.025);
   spine.add(collar);
   for (const s of [-1, 1]) {
-    const trim = new three.Mesh(new three.TorusGeometry(0.072, 0.009, 8, 28), mats.white);
+    const trim = new three.Mesh(new three.TorusGeometry(0.06, 0.007, 8, 28), mats.white);
     trim.rotation.y = Math.PI / 2;
-    trim.scale.set(1, 1.1, 0.8);
-    trim.position.set(s * 0.178, at(1.43), 0);
+    trim.scale.set(1, 1.15, 0.75);
+    trim.position.set(s * 0.17, at(1.41), 0);
     spine.add(trim);
   }
   // Escudo en el pecho (lado izquierdo del jugador)
   spine.add(buildCrest(three, at(1.405)));
-  spine.add(ell(three, mats.skin, [0.13, 0.06, 0.075], [0, at(1.5), -0.04]));
+  spine.add(ell(three, mats.skin, [0.1, 0.042, 0.06], [0, at(1.5), -0.035]));
   for (const s of [-1, 1]) {
-    spine.add(ell(three, mats.muscle, [0.07, 0.04, 0.06], [s * 0.1, at(1.52), -0.015], [0, 0, s * 0.5]));
+    spine.add(ell(three, mats.muscle, [0.07, 0.026, 0.048], [s * 0.1, at(1.495), -0.02], [0, 0, s * 0.3]));
   }
 
   // Cuello y cabeza
-  const neck = new three.Mesh(new three.CylinderGeometry(0.052, 0.058, 0.1, 20), mats.skin);
-  neck.position.set(0, at(1.565), 0.005);
+  const neck = new three.Mesh(new three.CylinderGeometry(0.06, 0.068, 0.09, 24), mats.skin);
+  neck.position.set(0, at(1.56), 0.008);
   spine.add(neck);
   const head = new three.Group();
-  head.position.set(0, at(1.71), 0.015);
+  head.position.set(0, at(1.705), 0.018);
+  head.scale.setScalar(1.1);
   spine.add(head);
-  head.add(ell(three, mats.skin, [0.088, 0.112, 0.1], [0, 0, 0]));
-  head.add(ell(three, mats.skin, [0.07, 0.06, 0.07], [0, -0.07, 0.025])); // mandíbula
-  head.add(ell(three, mats.skin, [0.014, 0.024, 0.02], [0, -0.012, 0.1])); // nariz
+  head.add(sculpt(three, mats.skin, [0.082, 0.108, 0.098], [0, 0, 0], headShape));
   for (const s of [-1, 1]) {
-    head.add(ell(three, mats.deep, [0.012, 0.03, 0.02], [s * 0.088, -0.005, 0]));
-    head.add(ell(three, mats.deep, [0.03, 0.01, 0.01], [s * 0.035, 0.025, 0.093])); // ceja
+    // Orejas pegadas al cráneo
+    head.add(ell(three, mats.skin, [0.008, 0.026, 0.017], [s * 0.081, -0.008, -0.006], [0, s * 0.25, 0]));
+    // Ojos dentro de las cuencas y cejas finas
+    head.add(ell(three, mats.hair, [0.0075, 0.0055, 0.004], [s * 0.028, 0.004, 0.09]));
+    head.add(ell(three, mats.hair, [0.017, 0.0035, 0.005], [s * 0.029, 0.02, 0.095], [0, 0, s * -0.12]));
   }
-  for (const s of [-1, 1]) {
-    head.add(ell(three, mats.hair, [0.009, 0.009, 0.006], [s * 0.035, 0.0, 0.097]));
-  }
-  head.add(ell(three, mats.hair, [0.092, 0.075, 0.1], [0, 0.04, -0.012]));
+  // Cabello corto: casquete sobre la parte alta del cráneo
+  const hair = new three.Mesh(
+    new three.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.42),
+    mats.hair,
+  );
+  hair.scale.set(0.086, 0.112, 0.103);
+  hair.position.set(0, 0.006, -0.006);
+  hair.rotation.x = -0.22;
+  head.add(hair);
 
   // Brazos
   const left = buildArm(three, mats, -1);
