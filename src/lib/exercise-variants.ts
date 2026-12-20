@@ -55,6 +55,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "dominadas",
+    title: "Dominadas",
+    variants: [
+      { exercise: "Dominadas agarre neutro", label: "Neutro" },
+      { exercise: "Dominadas", label: "Prono" },
+    ],
+  },
+  {
     id: "triceps-trasnuca",
     title: "Extensión de tríceps trasnuca",
     variants: [

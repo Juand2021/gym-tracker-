@@ -89,6 +89,20 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildOverheadExtensionScene(three, "bar");
     },
   },
+  "Dominadas agarre neutro": {
+    label: "Animación 3D: dominadas con agarre neutro",
+    load: async () => {
+      const m = await import("@/components/exercise3d/pull-up");
+      return (three) => m.buildPullUpScene(three, "neutral");
+    },
+  },
+  "Dominadas": {
+    label: "Animación 3D: dominadas con agarre prono",
+    load: async () => {
+      const m = await import("@/components/exercise3d/pull-up");
+      return (three) => m.buildPullUpScene(three, "prone");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

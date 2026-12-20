@@ -48,6 +48,16 @@ test("la trasnuca con barra recta comparte grupo con la de cuerda", () => {
   assert.equal(getGroupAnchor(g), "Extensión de tríceps trasnuca");
 });
 
+test("las dominadas prono y neutro comparten slider sin cambiar de nombre", () => {
+  const prono = getVariantGroup("Dominadas");
+  assert.ok(prono);
+  assert.equal(prono, getVariantGroup("Dominadas agarre neutro"));
+  assert.deepEqual(
+    prono.variants.map((v) => v.exercise),
+    ["Dominadas agarre neutro", "Dominadas"],
+  );
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);
