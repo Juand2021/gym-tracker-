@@ -27,6 +27,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Aperturas posteriores en poleas cruzadas": "/exercises/face-pull.png",
   "Curl martillo": "/exercises/curl-martillo.png",
   "Bíceps con mancuernas": "/exercises/biceps-mancuernas.png",
+  "Bíceps con mancuernas unilateral": "/exercises/biceps-mancuernas.png",
   "Bíceps unilateral concentrado": "/exercises/biceps-concentrado.png",
   "Curl de bíceps con polea": "/exercises/curl-biceps-polea.png",
   "Bíceps con polea": "/exercises/curl-biceps-polea.png",
@@ -34,6 +35,8 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Curl bíceps polea": "/exercises/curl-biceps-polea.png",
   "Bíceps barra Z": "/exercises/biceps-barra-z.png",
   "Curl de bíceps con barra Z": "/exercises/biceps-barra-z.png",
+  "Curl de bíceps con barra Z de pie": "/exercises/biceps-barra-z.png",
+  "Curl de bíceps en máquina": "/exercises/biceps-barra-z.png",
   "Curl de antebrazo con mancuernas": "/exercises/curl-antebrazo-mancuernas.png",
   "Curl inverso de antebrazo con mancuernas":
     "/exercises/curl-inverso-antebrazo-mancuernas.png",

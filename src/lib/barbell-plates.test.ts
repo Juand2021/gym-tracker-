@@ -10,6 +10,7 @@ import {
   buildBarbellLoad,
   emptyBarbellLoad,
   getBaseEquipmentLbs,
+  getLoadSides,
   getSleeveCapacity,
   hasBarbellPlatePicker,
   isPlateMachineExercise,
@@ -58,6 +59,19 @@ describe("barbell-plates", () => {
       assert.equal(getBaseEquipmentLbs(exercise), SMITH_BAR_LBS);
     }
     assert.equal(isSmithExercise("Press de banca en máquina"), false);
+  });
+
+  it("la máquina de curl suma los discos de un solo lado", () => {
+    const exercise = "Curl de bíceps en máquina";
+    assert.equal(hasBarbellPlatePicker(exercise), true);
+    assert.equal(getBaseEquipmentLbs(exercise), 0);
+    assert.equal(getLoadSides(exercise), 1);
+    assert.equal(getLoadSides("Press banca"), 2);
+    assert.equal(getLoadSides("Remo en máquina con discos"), 2);
+    const load = buildBarbellLoad([25, 10, 2.5], 0, 1);
+    assert.equal(load.totalLbs, 37.5);
+    const recovered = nearestPlateLoad(load.totalKg, 0, MACHINE_SLEEVE_CAPACITY, 1);
+    assert.deepEqual(recovered.platesPerSide, [25, 10, 2.5]);
   });
 
   it("calcula total espejado barra + discos", () => {

@@ -19,6 +19,7 @@ export const EZ_SLEEVE_CAPACITY = 64;
 const EZ_BAR_EXERCISES = new Set([
   "Press francés con barra Z",
   "Curl de bíceps con barra Z",
+  "Curl de bíceps con barra Z de pie",
 ]);
 
 export function hasEzBarPlatePicker(exercise: string): boolean {

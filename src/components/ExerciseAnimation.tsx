@@ -173,6 +173,55 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return m.buildReverseCableFlyScene;
     },
   },
+  "Curl de bíceps con barra Z": {
+    label: "Animación 3D: curl con barra Z en banco predicador",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildBarCurlScene(three, "preacher");
+    },
+  },
+  "Curl de bíceps con barra Z de pie": {
+    label: "Animación 3D: curl con barra Z de pie",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildBarCurlScene(three, "standing");
+    },
+  },
+  "Curl de bíceps en máquina": {
+    label: "Animación 3D: curl de bíceps en máquina de discos",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildBarCurlScene(three, "machine");
+    },
+  },
+  "Bíceps con mancuernas": {
+    label: "Animación 3D: curl sentado con dos mancuernas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildDumbbellCurlScene(three, "both");
+    },
+  },
+  "Bíceps con mancuernas unilateral": {
+    label: "Animación 3D: curl sentado a un brazo",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildDumbbellCurlScene(three, "single");
+    },
+  },
+  "Curl martillo": {
+    label: "Animación 3D: curl martillo sentado",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildDumbbellCurlScene(three, "hammer");
+    },
+  },
+  "Encogimiento de hombros": {
+    label: "Animación 3D: encogimiento de hombros con barra olímpica",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return m.buildShrugScene;
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

@@ -5,7 +5,9 @@ import {
   SMITH_BAR_LBS,
   formatBarbellLbs,
   getBaseEquipmentLbs,
+  getLoadSides,
   getSleeveCapacity,
+  isCurlMachineExercise,
   isPlateMachineExercise,
   isSmithExercise,
 } from "@/lib/barbell-plates";
@@ -213,6 +215,60 @@ function PlateMachineStage({ plates, leaving, pulse, floatTag, onRemoveOuter }: 
   );
 }
 
+/* ---------- Máquina de curl de bíceps: discos por un solo lado ---------- */
+
+function CurlMachineStage({ plates, leaving, pulse, floatTag, onRemoveOuter }: StageProps) {
+  return (
+    <PlateStage pulse={pulse} viewBox="0 0 420 210" className="pk-stage-machine">
+      <PlateDefs>
+        <linearGradient id="pk-curl-pad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#3a3a3a" />
+          <stop offset="100%" stopColor="#181818" />
+        </linearGradient>
+        <linearGradient id="pk-curl-frame" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#2a2a2a" />
+          <stop offset="50%" stopColor="#4a4a4a" />
+          <stop offset="100%" stopColor="#1c1c1c" />
+        </linearGradient>
+      </PlateDefs>
+
+      {/* Base, columna central y columna del pivote */}
+      <rect x={70} y={188} width={200} height={9} rx={3} fill="url(#pk-curl-frame)" stroke="#555" strokeWidth="1" />
+      <rect x={140} y={128} width={18} height={62} fill="url(#pk-curl-frame)" stroke="#555" strokeWidth="1" />
+      <rect x={226} y={100} width={18} height={90} fill="url(#pk-curl-frame)" stroke="#555" strokeWidth="1" />
+
+      {/* Asiento y cojín inclinado para los brazos */}
+      <rect x={116} y={150} width={66} height={13} rx={4} fill="url(#pk-curl-pad)" stroke="#666" strokeWidth="1.5" />
+      <path d="M 88 88 L 210 88 L 218 130 L 80 130 Z" fill="url(#pk-curl-pad)" stroke="#ff6b00" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M 95 95 L 203 95 L 209 123 L 89 123 Z" fill="none" stroke="#555" strokeWidth="1" />
+
+      {/* Palanca con el manubrio */}
+      <rect x={229} y={41} width={12} height={66} rx={4} fill="url(#pk-curl-frame)" stroke="#666" strokeWidth="1" />
+      <rect x={92} y={42} width={146} height={7} rx={3.5} fill="url(#pk-steel)" stroke="#3c3c3c" strokeWidth="0.6" />
+      <rect x={100} y={40} width={34} height={11} rx={4} fill="#111" stroke="#ff6b00" strokeWidth="1.2" />
+      <rect x={166} y={40} width={34} height={11} rx={4} fill="#111" stroke="#ff6b00" strokeWidth="1.2" />
+
+      {/* Único tubo de carga */}
+      <g className="pk-rig">
+        <LoadedSleeve
+          side="right"
+          innerX={262}
+          barY={105}
+          sleeveLen={95}
+          collarW={8}
+          plates={plates}
+          leaving={leaving}
+          onRemoveOuter={onRemoveOuter}
+        />
+      </g>
+      <circle cx="235" cy="105" r="11" fill="#1c1c1c" stroke="#ff6b00" strokeWidth="2.5" />
+      <circle cx="235" cy="105" r="4" fill="#fff" />
+
+      <FloatTags tag={floatTag} leftX={320} rightX={320} y={36} />
+    </PlateStage>
+  );
+}
+
 /** Textos y dibujo de cada equipo que se carga con discos. */
 const EQUIPMENT = {
   smith: {
@@ -221,6 +277,13 @@ const EQUIPMENT = {
     manualLabel: "Peso manual (otra máquina)",
     backLabel: "Volver a discos",
     Stage: SmithStage,
+  },
+  curl: {
+    label: "Máquina de curl",
+    hint: "Discos en lb por un solo lado · solo cuenta los discos · se guarda en kg",
+    manualLabel: "Peso manual (otra máquina)",
+    backLabel: "Volver a discos",
+    Stage: CurlMachineStage,
   },
   machine: {
     label: "Máquina de discos",
@@ -243,9 +306,11 @@ export function BarbellPlatePicker(props: Props) {
     EQUIPMENT[
       isSmithExercise(props.exercise)
         ? "smith"
-        : isPlateMachineExercise(props.exercise)
-          ? "machine"
-          : "barbell"
+        : isCurlMachineExercise(props.exercise)
+          ? "curl"
+          : isPlateMachineExercise(props.exercise)
+            ? "machine"
+            : "barbell"
     ];
   return (
     <PlateLoaderSheet
@@ -254,6 +319,7 @@ export function BarbellPlatePicker(props: Props) {
       hint={hint}
       baseLbs={getBaseEquipmentLbs(props.exercise)}
       capacity={getSleeveCapacity(props.exercise)}
+      loadSides={getLoadSides(props.exercise)}
       manualLabel={manualLabel}
       backLabel={backLabel}
       renderStage={(stage) => <Stage {...stage} />}

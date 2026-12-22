@@ -103,7 +103,7 @@ const SKULL_ORBIT: CameraOrbit = {
 };
 
 /** Barra Z: el mango tiene dos quiebres simétricos donde se apoyan las manos. */
-function buildEzBar(three: T, steel: THREE.Material, dark: THREE.Material) {
+export function buildEzBar(three: T, steel: THREE.Material, dark: THREE.Material) {
   const g = new three.Group();
   const pts: [number, number][] = [
     [-0.62, 0],

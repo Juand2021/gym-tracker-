@@ -10,6 +10,7 @@ const DUMBBELL_EXERCISES = new Set([
   "Press inclinado con mancuernas",
   "Curl martillo",
   "Bíceps con mancuernas",
+  "Bíceps con mancuernas unilateral",
   "Bíceps unilateral concentrado",
   "Curl de antebrazo con mancuernas",
   "Curl inverso de antebrazo con mancuernas",

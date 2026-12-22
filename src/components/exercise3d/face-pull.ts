@@ -30,6 +30,18 @@ function buildCable(three: T) {
   );
 }
 
+/** Banco plano para ejercicios sentado: asiento a 52 cm del piso. */
+export function addSeatBench(three: T, scene: THREE.Scene, accent: THREE.Material) {
+  const pad = new three.MeshStandardMaterial({ color: 0x1a1b20, roughness: 0.7 });
+  const frame = new three.MeshStandardMaterial({ color: 0xdfe2e7, metalness: 0.35, roughness: 0.4 });
+  scene.add(box(three, pad, [0.34, 0.07, 0.8], [0, 0.485, -0.08]));
+  scene.add(box(three, accent, [0.342, 0.012, 0.802], [0, 0.445, -0.08]));
+  for (const z of [-0.36, 0.18]) {
+    scene.add(box(three, frame, [0.07, 0.42, 0.07], [0, 0.22, z]));
+    scene.add(box(three, frame, [0.4, 0.04, 0.08], [0, 0.02, z]));
+  }
+}
+
 // ── Face pull sentado con cuerda ──────────────────────────────
 const TOWER_Z = 1.4;
 const ROPE_LEN = 0.32; // de la argolla a cada mano
@@ -46,16 +58,9 @@ export function buildFacePullScene(three: T): ExerciseScene {
   const scene = new three.Scene();
   const mats = makeMaterials(three);
   const { steel, dark, accent } = createStage(three, scene);
-  const pad = new three.MeshStandardMaterial({ color: 0x1a1b20, roughness: 0.7 });
   const frame = new three.MeshStandardMaterial({ color: 0xdfe2e7, metalness: 0.35, roughness: 0.4 });
 
-  // Banco
-  scene.add(box(three, pad, [0.34, 0.07, 0.8], [0, 0.485, -0.08]));
-  scene.add(box(three, accent, [0.342, 0.012, 0.802], [0, 0.445, -0.08]));
-  for (const z of [-0.36, 0.18]) {
-    scene.add(box(three, frame, [0.07, 0.42, 0.07], [0, 0.22, z]));
-    scene.add(box(three, frame, [0.4, 0.04, 0.08], [0, 0.02, z]));
-  }
+  addSeatBench(three, scene, accent);
 
   // Torre frente al atleta, con la polea por encima de la cabeza
   const pulley = new three.Vector3(0, 1.62, TOWER_Z - 0.2);

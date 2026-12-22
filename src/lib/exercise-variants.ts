@@ -89,6 +89,23 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "curl-biceps",
+    title: "Curl de bíceps",
+    variants: [
+      { exercise: "Curl de bíceps con barra Z", label: "Predicador" },
+      { exercise: "Curl de bíceps con barra Z de pie", label: "De pie" },
+      { exercise: "Curl de bíceps en máquina", label: "Máquina" },
+    ],
+  },
+  {
+    id: "biceps-mancuernas",
+    title: "Curl con mancuernas",
+    variants: [
+      { exercise: "Bíceps con mancuernas", label: "Dos brazos" },
+      { exercise: "Bíceps con mancuernas unilateral", label: "Un brazo" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [

@@ -91,6 +91,17 @@ test("face pull agrupa la cuerda y las poleas cruzadas", () => {
   assert.equal(getGroupAnchor(g), "Face pull");
 });
 
+test("los curls conservan los nombres con historial como primera variante", () => {
+  const curl = getVariantGroup("Curl de bíceps en máquina");
+  assert.ok(curl);
+  assert.equal(curl, getVariantGroup("Curl de bíceps con barra Z de pie"));
+  assert.equal(getGroupAnchor(curl), "Curl de bíceps con barra Z");
+  const db = getVariantGroup("Bíceps con mancuernas unilateral");
+  assert.ok(db);
+  assert.equal(getGroupAnchor(db), "Bíceps con mancuernas");
+  assert.equal(getVariantGroup("Curl martillo"), null);
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

@@ -36,6 +36,8 @@ type Props = {
   hint: string;
   baseLbs: number;
   capacity: number;
+  /** Lados que se cargan con discos (1 en máquinas de un solo lado). */
+  loadSides?: 1 | 2;
   manualLabel: string;
   backLabel: string;
   renderStage: (stage: StageProps) => ReactNode;
@@ -52,6 +54,7 @@ export function PlateLoaderSheet({
   hint,
   baseLbs,
   capacity,
+  loadSides = 2,
   manualLabel,
   backLabel,
   renderStage,
@@ -66,7 +69,7 @@ export function PlateLoaderSheet({
     if (open) {
       const initial =
         valueKg != null && valueKg > 0
-          ? nearestPlateLoad(valueKg, baseLbs, capacity).platesPerSide
+          ? nearestPlateLoad(valueKg, baseLbs, capacity, loadSides).platesPerSide
           : [];
       loader.reset(initial);
       setManualMode(false);
@@ -74,7 +77,7 @@ export function PlateLoaderSheet({
     }
   }
 
-  const load = buildBarbellLoad(loader.plates, baseLbs);
+  const load = buildBarbellLoad(loader.plates, baseLbs, loadSides);
   const manualValue = parseDecimal(manualKgInput);
   const manualValid = isValidWeight(manualValue);
 
