@@ -5,6 +5,7 @@ import { buildDHandle } from "./fly";
 import {
   buildFist,
   buildMannequin,
+  MANNEQUIN,
   makeMaterials,
   orientFist,
   solveArmIK,
@@ -330,9 +331,9 @@ export function buildCableRowScene(three: T, kind: CableRowKind): ExerciseScene 
 
   const HAND_X = 0.23;
   const pulley = high
-    ? new three.Vector3(HAND_X, 2.2, 0.27)
+    ? new three.Vector3(HAND_X, 2.2, 0.42)
     : new three.Vector3(HAND_X, 0.98, 1.22);
-  const towerZ = high ? 0.95 : 1.45;
+  const towerZ = high ? 1.05 : 1.45;
   const setLift = buildStackTower(three, scene, { frame, dark, steel, accent }, towerZ, pulley);
   addSeatBench(three, scene, accent);
 
@@ -359,9 +360,25 @@ export function buildCableRowScene(three: T, kind: CableRowKind): ExerciseScene 
   const handle = buildDHandle(three, steel, dark);
   scene.add(cable, handle);
 
-  // Recorrido de la mano: brazo estirado hacia la polea → junto al costado
-  const start = high ? new three.Vector3(HAND_X, 1.64, 0.13) : new three.Vector3(HAND_X, 0.98, 0.68);
-  const end = high ? new three.Vector3(0.28, 1.0, 0.12) : new three.Vector3(0.26, 0.9, 0.08);
+  // Polea al frente: la mano va en línea recta del brazo estirado al costado
+  const start = new three.Vector3(HAND_X, 0.98, 0.68);
+  const end = new three.Vector3(0.26, 0.9, 0.08);
+  const shoulder = new three.Vector3();
+  const elbow = new three.Vector3();
+  let restCable = 0;
+
+  /**
+   * Polea alta: manda el codo. El brazo empieza a 80° sobre la horizontal, baja
+   * por delante del cuerpo y termina con el codo un poco detrás del costado; el
+   * antebrazo sigue siempre la línea del cable.
+   */
+  function highPull(pull: number) {
+    working.shoulder.getWorldPosition(shoulder);
+    const angle = three.MathUtils.degToRad(80 - 183 * pull);
+    pole.set(0.09 * (1 - Math.sin(angle)), Math.sin(angle), Math.cos(angle)).normalize();
+    elbow.copy(shoulder).addScaledVector(pole, MANNEQUIN.upperArm);
+    target.subVectors(pulley, elbow).setLength(MANNEQUIN.forearmToGrip).add(elbow);
+  }
 
   const camera = new three.PerspectiveCamera(30, 1, 0.1, 20);
   const target = new three.Vector3();
@@ -380,9 +397,12 @@ export function buildCableRowScene(three: T, kind: CableRowKind): ExerciseScene 
     man.spine.rotation.x = high ? 0.02 - 0.14 * pull : 0.1 - 0.13 * pull;
     scene.updateMatrixWorld(true);
 
-    target.lerpVectors(start, end, pull);
-    if (high) target.z += 0.1 * Math.sin(Math.PI * pull); // rodea la cara y el hombro
-    pole.set(0.3, high ? -0.8 : -0.6, -1);
+    if (high) {
+      highPull(pull);
+    } else {
+      target.lerpVectors(start, end, pull);
+      pole.set(0.3, -0.6, -1);
+    }
     solveArmIK(three, working, target, pole);
 
     working.grip.getWorldPosition(hand);
@@ -392,7 +412,9 @@ export function buildCableRowScene(three: T, kind: CableRowKind): ExerciseScene 
     side.crossVectors(gripY, toPulley);
     handle.position.copy(hand);
     handle.quaternion.setFromRotationMatrix(basis.makeBasis(side, gripY, toPulley));
-    setLift(hand.distanceTo(pulley) - start.distanceTo(pulley));
+    // Las placas suben lo mismo que se alarga el cable desde el inicio (t = 0)
+    restCable ||= hand.distanceTo(pulley);
+    setLift(Math.max(0, hand.distanceTo(pulley) - restCable));
     placeBetween(three, cable, pulley, hand.addScaledVector(toPulley, 0.075));
 
     // Mano libre sobre el muslo
