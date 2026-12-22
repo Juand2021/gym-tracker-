@@ -103,6 +103,20 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildPullUpScene(three, "prone");
     },
   },
+  "Press militar con mancuernas": {
+    label: "Animación 3D: press militar con mancuernas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/shoulder-press");
+      return (three) => m.buildShoulderPressScene(three, "dumbbell");
+    },
+  },
+  "Press militar en máquina Smith": {
+    label: "Animación 3D: press militar en máquina Smith",
+    load: async () => {
+      const m = await import("@/components/exercise3d/shoulder-press");
+      return (three) => m.buildShoulderPressScene(three, "smith");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

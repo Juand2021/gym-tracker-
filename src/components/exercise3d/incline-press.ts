@@ -31,7 +31,7 @@ const ORBIT: CameraOrbit = {
 };
 
 /** Mancuerna hexagonal: el mango va a lo largo del eje X. */
-function buildDumbbell(three: T, steel: THREE.Material, rubber: THREE.Material, accent: THREE.Material) {
+export function buildDumbbell(three: T, steel: THREE.Material, rubber: THREE.Material, accent: THREE.Material) {
   const g = new three.Group();
   const handle = new three.Mesh(new three.CylinderGeometry(0.016, 0.016, 0.2, 16), steel);
   handle.rotation.z = Math.PI / 2;

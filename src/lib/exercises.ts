@@ -50,6 +50,7 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Aducción de antebrazo": "dumbbell",
   "Dominadas agarre neutro": "bodyweight",
   "Press militar con mancuernas": "dumbbell",
+  "Press militar en máquina Smith": "bar",
   "Elevaciones unilaterales con cable": "side",
   "Elevaciones hacia el frente unilaterales con cable": "side",
   "Face-pull o reverse peck deck": "machine",

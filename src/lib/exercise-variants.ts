@@ -55,6 +55,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "press-militar",
+    title: "Press militar",
+    variants: [
+      { exercise: "Press militar con mancuernas", label: "Mancuernas" },
+      { exercise: "Press militar en máquina Smith", label: "Smith" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [

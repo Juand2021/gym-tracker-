@@ -47,6 +47,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Aduccion Antebrazo": "/exercises/aduccion-antebrazo.png",
   "Dominadas agarre neutro": "/exercises/dominadas-neutro.png",
   "Press militar con mancuernas": "/exercises/press-militar-mancuernas.png",
+  "Press militar en máquina Smith": "/exercises/press-militar-mancuernas.png",
   "Elevaciones unilaterales con cable": "/exercises/elevaciones-laterales-cable.png",
   "Elevaciones hacia el frente unilaterales con cable":
     "/exercises/elevaciones-frente-cable.png",

@@ -9,11 +9,11 @@ import {
 } from "./dumbbell-rack.ts";
 
 describe("dumbbell-rack", () => {
-  it("cubre 10–60 lb en saltos de 5", () => {
+  it("cubre 10–70 lb en saltos de 5", () => {
     assert.deepEqual(DUMBBELL_LBS, [
-      10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60,
+      10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70,
     ]);
-    assert.equal(buildDumbbellRack().length, 11);
+    assert.equal(buildDumbbellRack().length, 13);
   });
 
   it("convierte lb a kg con 1 decimal", () => {
@@ -22,6 +22,8 @@ describe("dumbbell-rack", () => {
     assert.equal(lbsToKg(25), 11.3);
     assert.equal(lbsToKg(10), 4.5);
     assert.equal(lbsToKg(60), 27.2);
+    assert.equal(lbsToKg(65), 29.5);
+    assert.equal(lbsToKg(70), 31.8);
   });
 
   it("nearestDumbbellLbs acerca pesos históricos en kg", () => {
@@ -29,6 +31,7 @@ describe("dumbbell-rack", () => {
     assert.equal(nearestDumbbellLbs(6.8), 15);
     assert.equal(nearestDumbbellLbs(9), 20);
     assert.equal(nearestDumbbellLbs(11.4), 25);
+    assert.equal(nearestDumbbellLbs(31.8), 70);
   });
 
   it("se activa en ejercicios de mancuerna", () => {

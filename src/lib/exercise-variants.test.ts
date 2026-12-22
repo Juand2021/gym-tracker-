@@ -58,6 +58,12 @@ test("las dominadas prono y neutro comparten slider sin cambiar de nombre", () =
   );
 });
 
+test("el press militar en Smith comparte grupo con el de mancuernas", () => {
+  const g = getVariantGroup("Press militar en máquina Smith");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Press militar con mancuernas");
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

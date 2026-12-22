@@ -1,6 +1,6 @@
-/** Rack del gimnasio: 10–60 lb en saltos de 5. */
+/** Rack del gimnasio: 10–70 lb en saltos de 5. */
 export const DUMBBELL_LBS: number[] = [
-  10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60,
+  10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70,
 ];
 
 const LB_TO_KG = 1 / 2.2046226218;
