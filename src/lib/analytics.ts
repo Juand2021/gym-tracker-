@@ -147,7 +147,8 @@ export function getExerciseMuscleGroup(exercise: string): string {
     name.includes("banca") ||
     name.includes("pec deck") ||
     name.includes("fondos") ||
-    name.includes("cruce de poleas")
+    name.includes("cruce de poleas") ||
+    name.includes("aperturas con poleas")
   ) {
     return "Pecho";
   }
@@ -156,7 +157,8 @@ export function getExerciseMuscleGroup(exercise: string): string {
     name.includes("remo") ||
     name.includes("jalón") ||
     name.includes("dominada") ||
-    name.includes("pull")
+    name.includes("pull") ||
+    name.includes("aperturas posteriores")
   ) {
     return "Espalda";
   }

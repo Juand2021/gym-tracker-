@@ -240,7 +240,7 @@ export function FloatTags({ tag, leftX, rightX, y }: { tag: FloatTag | null; lef
   if (!tag) return null;
   return (
     <g key={tag.id} className="pk-float">
-      {[leftX, rightX].map((x) => (
+      {[...new Set([leftX, rightX])].map((x) => (
         <text key={x} x={x} y={y} fill={ACCENT} fontSize="13" fontWeight="bold" fontFamily="monospace" textAnchor="middle">
           {tag.text}
         </text>

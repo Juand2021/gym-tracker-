@@ -22,19 +22,34 @@ const CABLE_STACK = {
   largeCount: 8,
 } as const;
 
+/** Placas típicas de una máquina de press de pecho sentado. */
+const CHEST_PRESS_STACK = {
+  smallKg: 2.5,
+  smallCount: 2,
+  largeKg: 5,
+  largeCount: 18,
+} as const;
+
 /** Stacks con selector visual. Whitelist por ejercicio. */
 export const MACHINE_STACKS: MachineStackConfig[] = [
   { exercise: "Jalón al pecho", ...CABLE_STACK },
+  { exercise: "Press de banca en máquina", ...CHEST_PRESS_STACK },
   { exercise: "Remo unilateral con agarre de polea", ...CABLE_STACK },
+  { exercise: "Remo unilateral en polea alta", ...CABLE_STACK },
   { exercise: "Remo unilateral (agarre al tronco)", ...CABLE_STACK },
   { exercise: "Face pull", ...CABLE_STACK },
+  { exercise: "Aperturas posteriores en poleas cruzadas", ...CABLE_STACK },
   { exercise: "Cruce de poleas alto", ...CABLE_STACK },
+  { exercise: "Aperturas con poleas", ...CABLE_STACK },
   { exercise: "Extensión de tríceps con cuerda", ...CABLE_STACK },
+  { exercise: "Extensión de tríceps con barra recta", ...CABLE_STACK },
   { exercise: "Extensión de tríceps trasnuca", ...CABLE_STACK },
+  { exercise: "Extensión de tríceps trasnuca con barra recta", ...CABLE_STACK },
   { exercise: "Extensión de tríceps unilateral", ...CABLE_STACK },
   { exercise: "Curl de bíceps con polea", ...CABLE_STACK },
   { exercise: "Bíceps con polea", ...CABLE_STACK },
   { exercise: "Elevaciones unilaterales con cable", ...CABLE_STACK },
+  { exercise: "Elevaciones hacia el frente con barra recta en polea", ...CABLE_STACK },
   {
     exercise: "Elevaciones hacia el frente unilaterales con cable",
     ...CABLE_STACK,

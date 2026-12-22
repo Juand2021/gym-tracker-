@@ -1,6 +1,6 @@
-/** Rack del gimnasio: 10–60 lb en saltos de 5. */
+/** Rack del gimnasio: 10–70 lb en saltos de 5. */
 export const DUMBBELL_LBS: number[] = [
-  10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60,
+  10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70,
 ];
 
 const LB_TO_KG = 1 / 2.2046226218;
@@ -10,12 +10,16 @@ const DUMBBELL_EXERCISES = new Set([
   "Press inclinado con mancuernas",
   "Curl martillo",
   "Bíceps con mancuernas",
+  "Bíceps con mancuernas unilateral",
   "Bíceps unilateral concentrado",
+  "Bíceps unilateral concentrado en banco",
   "Curl de antebrazo con mancuernas",
   "Curl inverso de antebrazo con mancuernas",
   "Contracción de antebrazo",
   "Aducción de antebrazo",
   "Press militar con mancuernas",
+  "Elevaciones unilaterales con mancuerna",
+  "Elevaciones laterales con mancuernas",
 ]);
 
 export type DumbbellOption = {

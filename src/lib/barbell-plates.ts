@@ -1,6 +1,12 @@
 /** Barra olímpica típica en gyms con discos en lb. */
 export const OLYMPIC_BAR_LBS = 45;
 
+/**
+ * Barra guiada de la máquina Smith (lb). Se asume igual a la olímpica; algunas
+ * máquinas la contrapesan y pesa menos: ajustar aquí si cambia la del gym.
+ */
+export const SMITH_BAR_LBS = 45;
+
 /** Discos disponibles por lado (lb). */
 export const PLATE_LBS: number[] = [2.5, 5, 10, 25, 45];
 
@@ -9,7 +15,9 @@ const KG_TO_LB = 2.2046226218;
 
 const BARBELL_EXERCISES = new Set([
   "Press banca",
+  "Press inclinado con barra",
   "Encogimiento de hombros",
+  "Elevaciones hacia el frente con barra olímpica",
   "Sentadilla libre",
   "Peso muerto rumano",
 ]);
@@ -50,12 +58,41 @@ export type BarbellLoad = {
   totalKg: number;
 };
 
-export function isPlateMachineExercise(exercise: string): boolean {
-  if (PLATE_MACHINE_EXERCISES.has(exercise)) return true;
-  const key = exercise
+function normalizeName(exercise: string): string {
+  return exercise
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase();
+}
+
+/**
+ * Cualquier ejercicio en máquina Smith, actual o futuro, se carga con discos:
+ * basta con que el nombre diga "Smith".
+ */
+export function isSmithExercise(exercise: string): boolean {
+  return /\bsmith\b/.test(normalizeName(exercise));
+}
+
+/** Máquina de curl de bíceps: palanca que se carga con discos por un solo lado. */
+export function isCurlMachineExercise(exercise: string): boolean {
+  return /^curl (de )?biceps en maquina\b/.test(normalizeName(exercise)) && !isSmithExercise(exercise);
+}
+
+/** Máquina de discos trabajada con un brazo: solo se carga la palanca de ese lado. */
+export function isUnilateralPlateMachineExercise(exercise: string): boolean {
+  return isPlateMachineExercise(exercise) && /\bunilateral\b/.test(normalizeName(exercise));
+}
+
+/** En cuántos lados van los discos: 1 si la máquina se carga de un solo lado. */
+export function getLoadSides(exercise: string): 1 | 2 {
+  return isCurlMachineExercise(exercise) || isUnilateralPlateMachineExercise(exercise) ? 1 : 2;
+}
+
+export function isPlateMachineExercise(exercise: string): boolean {
+  if (isSmithExercise(exercise)) return false;
+  if (isCurlMachineExercise(exercise)) return true;
+  if (PLATE_MACHINE_EXERCISES.has(exercise)) return true;
+  const key = normalizeName(exercise);
   return (
     key.includes("remo en maquina") ||
     key.includes("remo con maquina") ||
@@ -81,10 +118,15 @@ export function formatBarbellTriggerKg(kg: number): string {
 }
 
 export function hasBarbellPlatePicker(exercise: string): boolean {
-  return BARBELL_EXERCISES.has(exercise) || isPlateMachineExercise(exercise);
+  return (
+    BARBELL_EXERCISES.has(exercise) ||
+    isSmithExercise(exercise) ||
+    isPlateMachineExercise(exercise)
+  );
 }
 
 export function getBaseEquipmentLbs(exercise: string): number {
+  if (isSmithExercise(exercise)) return SMITH_BAR_LBS;
   return isPlateMachineExercise(exercise) ? 0 : OLYMPIC_BAR_LBS;
 }
 
@@ -122,8 +164,8 @@ export function platesPerSideSum(platesPerSide: number[]): number {
   return platesPerSide.reduce((sum, p) => sum + p, 0);
 }
 
-export function totalLbs(barLbs: number, platesPerSide: number[]): number {
-  return barLbs + 2 * platesPerSideSum(platesPerSide);
+export function totalLbs(barLbs: number, platesPerSide: number[], sides: 1 | 2 = 2): number {
+  return barLbs + sides * platesPerSideSum(platesPerSide);
 }
 
 export function totalKg(barLbs: number, platesPerSide: number[]): number {
@@ -142,8 +184,9 @@ export function emptyBarbellLoad(baseLbs: number = OLYMPIC_BAR_LBS): BarbellLoad
 export function buildBarbellLoad(
   platesPerSide: number[],
   baseLbs: number = OLYMPIC_BAR_LBS,
+  sides: 1 | 2 = 2,
 ): BarbellLoad {
-  const lbs = totalLbs(baseLbs, platesPerSide);
+  const lbs = totalLbs(baseLbs, platesPerSide, sides);
   return {
     barLbs: baseLbs,
     platesPerSide: [...platesPerSide],
@@ -160,18 +203,20 @@ export function nearestPlateLoad(
   weightKg: number,
   baseLbs: number = OLYMPIC_BAR_LBS,
   capacity: number = Number.POSITIVE_INFINITY,
+  sides: 1 | 2 = 2,
 ): BarbellLoad {
   if (!Number.isFinite(weightKg) || weightKg < 0) {
     return emptyBarbellLoad(baseLbs);
   }
 
-  // Totales posibles son múltiplos de 5 lb (base + pares de 2.5).
+  // El total salta de a un disco de 2.5 lb por cada lado que se carga.
   const rawLbs = weightKg * KG_TO_LB;
-  const targetLbs = Math.round(rawLbs / 5) * 5;
-  const sideTarget = Math.max(0, (targetLbs - baseLbs) / 2);
+  const step = 2.5 * sides;
+  const targetLbs = Math.round(rawLbs / step) * step;
+  const sideTarget = Math.max(0, (targetLbs - baseLbs) / sides);
 
   const fit = (plates: number[]) =>
-    buildBarbellLoad(trimToCapacity(plates, capacity), baseLbs);
+    buildBarbellLoad(trimToCapacity(plates, capacity), baseLbs, sides);
   const candidates = [
     emptyBarbellLoad(baseLbs),
     fit(greedyPlates(sideTarget)),

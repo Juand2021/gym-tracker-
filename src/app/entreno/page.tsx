@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { BarbellPlatePicker } from "@/components/BarbellPlatePicker";
+import { ExerciseAnimation, hasExerciseAnimation } from "@/components/ExerciseAnimation";
+import { getVariantGroup, type ExerciseVariantGroup } from "@/lib/exercise-variants";
 import { PageHero } from "@/components/ui/PageHero";
 import { fetchJsonCached, invalidateCachedJson, readCachedJson } from "@/lib/client-cache";
 import { CatalogExercisePicker } from "@/components/CatalogExercisePicker";
@@ -71,7 +73,9 @@ function ExerciseBlock({
   onRemove,
   onDelete,
   onPointerDownDrag,
+  embedded = false,
 }: {
+  embedded?: boolean;
   exercise: string;
   sets: DraftSet[];
   orderNumber: number;
@@ -125,9 +129,27 @@ function ExerciseBlock({
 
   return (
     <div
-      data-exercise-card
-      className="card space-y-3 p-4 transition-all duration-150"
+      {...(embedded ? {} : { "data-exercise-card": true })}
+      className={
+        embedded
+          ? "space-y-3"
+          : "card space-y-3 p-4 transition-all duration-150"
+      }
     >
+      {hasExerciseAnimation(exercise) ? (
+        <ExerciseAnimation exercise={exercise} />
+      ) : null}
+      {embedded ? (
+        <p className="en-ex-sub">
+          {sets.length === 0
+            ? "Sin series"
+            : `${sets.length} serie${sets.length > 1 ? "s" : ""}`}
+          {" · "}
+          <span className="text-[#ffa47a]">{load.short}</span>
+          {useStackPicker ? " · stack" : null}
+        </p>
+      ) : null}
+      {embedded ? null : (
       <div className="en-ex-head">
         {/* Controles de secuencia y arrastre táctil */}
         <div className="flex items-center gap-2 shrink-0">
@@ -172,6 +194,7 @@ function ExerciseBlock({
           </button>
         ) : null}
       </div>
+      )}
 
       {/* Último registro: franja completa; al tocarla se copian peso y reps */}
       {lastHistory && lastHistory.sets.length > 0 ? (
@@ -345,6 +368,126 @@ function ExerciseBlock({
           }}
         />
       ) : null}
+    </div>
+  );
+}
+
+function VariantExerciseBlock({
+  group,
+  exercise,
+  sets,
+  orderNumber,
+  historyByExercise,
+  onAdd,
+  onRemove,
+  onDelete,
+  onPointerDownDrag,
+}: {
+  group: ExerciseVariantGroup;
+  exercise: string;
+  sets: DraftSet[];
+  orderNumber: number;
+  historyByExercise: Record<string, LastExerciseHistory | undefined>;
+  onAdd: (exercise: string, weightKg: string, reps: string) => void;
+  onRemove: (key: string) => void;
+  onDelete?: () => void;
+  onPointerDownDrag?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(() => {
+    // Abre en la variante con la serie más reciente (o la del ejercicio de la rutina).
+    const lastSet = sets[sets.length - 1];
+    const byLast = group.variants.findIndex((v) => v.exercise === lastSet?.exercise);
+    if (byLast >= 0) return byLast;
+    return Math.max(0, group.variants.findIndex((v) => v.exercise === exercise));
+  });
+
+  function goTo(index: number) {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+    setActive(index);
+  }
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (el) el.scrollLeft = active * el.clientWidth;
+    // Solo al montar: posiciona el slide inicial sin animación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div data-exercise-card className="card space-y-3 p-4 transition-all duration-150">
+      <div className="en-ex-head">
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            className="en-ex-grip cursor-grab active:cursor-grabbing touch-none select-none"
+            title="Arrastra para reordenar"
+            aria-label={`Reordenar ${group.title}`}
+            onPointerDown={onPointerDownDrag}
+          >
+            <span className="text-sm font-mono tracking-tighter">⠿</span>
+          </button>
+          <span className="en-ex-order">#{orderNumber}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="en-ex-title">{group.title}</p>
+        </div>
+        {onDelete ? (
+          <button
+            type="button"
+            onClick={onDelete}
+            className="en-ex-remove"
+            title="Quitar ejercicio de la sesión"
+            aria-label={`Quitar ${group.title}`}
+          >
+            ✕
+          </button>
+        ) : null}
+      </div>
+
+      <div className="en-var-tabs" role="tablist" aria-label="Variantes del ejercicio">
+        <span className="en-var-arrow" aria-hidden>‹</span>
+        {group.variants.map((v, i) => (
+          <button
+            key={v.exercise}
+            type="button"
+            role="tab"
+            aria-selected={i === active}
+            className={`en-var-tab${i === active ? " is-active" : ""}`}
+            onClick={() => goTo(i)}
+          >
+            {v.label}
+          </button>
+        ))}
+        <span className="en-var-arrow" aria-hidden>›</span>
+      </div>
+      <p className="en-var-hint">Desliza a los lados para cambiar de agarre</p>
+
+      <div
+        ref={scrollerRef}
+        className="en-var-scroller"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const i = Math.round(el.scrollLeft / el.clientWidth);
+          if (i !== active && i >= 0 && i < group.variants.length) setActive(i);
+        }}
+      >
+        {group.variants.map((v) => (
+          <div key={v.exercise} className="en-var-panel">
+            <ExerciseBlock
+              embedded
+              exercise={v.exercise}
+              orderNumber={orderNumber}
+              sets={sets.filter((s) => s.exercise === v.exercise)}
+              lastHistory={historyByExercise[v.exercise]}
+              onAdd={(w, r) => onAdd(v.exercise, w, r)}
+              onRemove={onRemove}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1113,6 +1256,32 @@ function EntrenoForm() {
               );
             }
 
+            const group = getVariantGroup(exercise);
+            const onPointerDownDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+              const originalIdx = activeExercises.indexOf(exercise);
+              if (originalIdx !== -1) {
+                handlePointerDownDrag(e, originalIdx);
+              }
+            };
+
+            if (group) {
+              const groupNames = new Set(group.variants.map((v) => v.exercise));
+              return (
+                <VariantExerciseBlock
+                  key={exercise}
+                  group={group}
+                  exercise={exercise}
+                  orderNumber={index + 1}
+                  sets={sets.filter((s) => groupNames.has(s.exercise))}
+                  historyByExercise={historyByExercise}
+                  onAdd={addSet}
+                  onRemove={removeSet}
+                  onDelete={isExtra ? () => removeExtraExercise(exercise) : undefined}
+                  onPointerDownDrag={onPointerDownDrag}
+                />
+              );
+            }
+
             return (
               <ExerciseBlock
                 key={exercise}
@@ -1123,12 +1292,7 @@ function EntrenoForm() {
                 onAdd={(weightKg, reps) => addSet(exercise, weightKg, reps)}
                 onRemove={removeSet}
                 onDelete={isExtra ? () => removeExtraExercise(exercise) : undefined}
-                onPointerDownDrag={(e) => {
-                  const originalIdx = activeExercises.indexOf(exercise);
-                  if (originalIdx !== -1) {
-                    handlePointerDownDrag(e, originalIdx);
-                  }
-                }}
+                onPointerDownDrag={onPointerDownDrag}
               />
             );
           })}

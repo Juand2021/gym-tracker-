@@ -4,12 +4,17 @@ import {
   MACHINE_SLEEVE_CAPACITY,
   OLYMPIC_BAR_LBS,
   OLYMPIC_SLEEVE_CAPACITY,
+  SMITH_BAR_LBS,
   PLATE_LBS,
   addPlate,
   buildBarbellLoad,
   emptyBarbellLoad,
+  getBaseEquipmentLbs,
+  getLoadSides,
   getSleeveCapacity,
   hasBarbellPlatePicker,
+  isPlateMachineExercise,
+  isSmithExercise,
   lbsToKg,
   nearestPlateLoad,
   plateFits,
@@ -18,6 +23,8 @@ import {
   totalKg,
   totalLbs,
 } from "./barbell-plates.ts";
+import { EXERCISE_VARIANT_GROUPS } from "./exercise-variants.ts";
+import { hasMachineStackPicker } from "./machine-stacks.ts";
 
 describe("barbell-plates", () => {
   it("define barra 45 lb y discos del gym", () => {
@@ -29,10 +36,50 @@ describe("barbell-plates", () => {
     assert.equal(hasBarbellPlatePicker("Press banca"), true);
     assert.equal(hasBarbellPlatePicker("Encogimiento de hombros"), true);
     assert.equal(hasBarbellPlatePicker("Sentadilla libre"), true);
+    assert.equal(hasBarbellPlatePicker("Elevaciones hacia el frente con barra olímpica"), true);
+    assert.equal(hasBarbellPlatePicker("Elevaciones hacia el frente con barra recta en polea"), false);
+    assert.equal(hasMachineStackPicker("Elevaciones hacia el frente con barra recta en polea"), true);
     assert.equal(hasBarbellPlatePicker("Peso muerto rumano"), true);
     assert.equal(hasBarbellPlatePicker("Remo en máquina con discos"), true);
     assert.equal(hasBarbellPlatePicker("Press francés con barra Z"), false);
     assert.equal(hasBarbellPlatePicker("Jalón al pecho"), false);
+  });
+
+  it("todo ejercicio en Smith se carga con discos, también los futuros", () => {
+    for (const { exercise } of EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants)) {
+      if (!exercise.includes("Smith")) continue;
+      assert.equal(hasBarbellPlatePicker(exercise), true, exercise);
+      assert.equal(hasMachineStackPicker(exercise), false, exercise);
+    }
+    for (const exercise of ["Sentadilla en máquina Smith", "Remo en maquina smith"]) {
+      assert.equal(isSmithExercise(exercise), true);
+      assert.equal(isPlateMachineExercise(exercise), false);
+      assert.equal(hasBarbellPlatePicker(exercise), true);
+      assert.equal(hasMachineStackPicker(exercise), false);
+      assert.equal(getBaseEquipmentLbs(exercise), SMITH_BAR_LBS);
+    }
+    assert.equal(isSmithExercise("Press de banca en máquina"), false);
+  });
+
+  it("la máquina de curl suma los discos de un solo lado", () => {
+    const exercise = "Curl de bíceps en máquina";
+    assert.equal(hasBarbellPlatePicker(exercise), true);
+    assert.equal(getBaseEquipmentLbs(exercise), 0);
+    assert.equal(getLoadSides(exercise), 1);
+    assert.equal(getLoadSides("Press banca"), 2);
+    assert.equal(getLoadSides("Remo en máquina con discos"), 2);
+    const load = buildBarbellLoad([25, 10, 2.5], 0, 1);
+    assert.equal(load.totalLbs, 37.5);
+    const recovered = nearestPlateLoad(load.totalKg, 0, MACHINE_SLEEVE_CAPACITY, 1);
+    assert.deepEqual(recovered.platesPerSide, [25, 10, 2.5]);
+  });
+
+  it("el remo unilateral en máquina solo carga la palanca del brazo que trabaja", () => {
+    const exercise = "Remo unilateral en máquina con discos";
+    assert.equal(hasBarbellPlatePicker(exercise), true);
+    assert.equal(getBaseEquipmentLbs(exercise), 0);
+    assert.equal(getLoadSides(exercise), 1);
+    assert.equal(hasBarbellPlatePicker("Remo unilateral con agarre de polea"), false);
   });
 
   it("calcula total espejado barra + discos", () => {
