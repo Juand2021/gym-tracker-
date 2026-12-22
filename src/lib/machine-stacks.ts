@@ -35,6 +35,7 @@ export const MACHINE_STACKS: MachineStackConfig[] = [
   { exercise: "Jalón al pecho", ...CABLE_STACK },
   { exercise: "Press de banca en máquina", ...CHEST_PRESS_STACK },
   { exercise: "Remo unilateral con agarre de polea", ...CABLE_STACK },
+  { exercise: "Remo unilateral en polea alta", ...CABLE_STACK },
   { exercise: "Remo unilateral (agarre al tronco)", ...CABLE_STACK },
   { exercise: "Face pull", ...CABLE_STACK },
   { exercise: "Aperturas posteriores en poleas cruzadas", ...CABLE_STACK },

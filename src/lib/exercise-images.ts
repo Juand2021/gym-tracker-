@@ -22,6 +22,8 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Remo con máquina de discos": "/exercises/remo-maquina-discos.png",
   "Remo con máquina": "/exercises/remo-maquina-discos.png",
   "Remo unilateral con agarre de polea": "/exercises/remo-unilateral.png",
+  "Remo unilateral en máquina con discos": "/exercises/remo-maquina-discos.png",
+  "Remo unilateral en polea alta": "/exercises/remo-unilateral.png",
   "Remo unilateral (agarre al tronco)": "/exercises/remo-unilateral.png",
   "Face pull": "/exercises/face-pull.png",
   "Aperturas posteriores en poleas cruzadas": "/exercises/face-pull.png",

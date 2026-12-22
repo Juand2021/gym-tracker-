@@ -78,9 +78,14 @@ export function isCurlMachineExercise(exercise: string): boolean {
   return /^curl (de )?biceps en maquina\b/.test(normalizeName(exercise)) && !isSmithExercise(exercise);
 }
 
+/** Máquina de discos trabajada con un brazo: solo se carga la palanca de ese lado. */
+export function isUnilateralPlateMachineExercise(exercise: string): boolean {
+  return isPlateMachineExercise(exercise) && /\bunilateral\b/.test(normalizeName(exercise));
+}
+
 /** En cuántos lados van los discos: 1 si la máquina se carga de un solo lado. */
 export function getLoadSides(exercise: string): 1 | 2 {
-  return isCurlMachineExercise(exercise) ? 1 : 2;
+  return isCurlMachineExercise(exercise) || isUnilateralPlateMachineExercise(exercise) ? 1 : 2;
 }
 
 export function isPlateMachineExercise(exercise: string): boolean {

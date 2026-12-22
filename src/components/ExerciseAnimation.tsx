@@ -236,6 +236,41 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildConcentrationCurlScene(three, "bench");
     },
   },
+  "Jalón al pecho": {
+    label: "Animación 3D: jalón al pecho en máquina",
+    load: async () => {
+      const m = await import("@/components/exercise3d/back-rows");
+      return m.buildLatPulldownScene;
+    },
+  },
+  "Remo en máquina con discos": {
+    label: "Animación 3D: remo en máquina con discos",
+    load: async () => {
+      const m = await import("@/components/exercise3d/back-rows");
+      return (three) => m.buildPlateRowScene(three, false);
+    },
+  },
+  "Remo unilateral en máquina con discos": {
+    label: "Animación 3D: remo a un brazo en máquina con discos",
+    load: async () => {
+      const m = await import("@/components/exercise3d/back-rows");
+      return (three) => m.buildPlateRowScene(three, true);
+    },
+  },
+  "Remo unilateral con agarre de polea": {
+    label: "Animación 3D: remo a un brazo en polea al frente",
+    load: async () => {
+      const m = await import("@/components/exercise3d/back-rows");
+      return (three) => m.buildCableRowScene(three, "front");
+    },
+  },
+  "Remo unilateral en polea alta": {
+    label: "Animación 3D: remo a un brazo en polea alta",
+    load: async () => {
+      const m = await import("@/components/exercise3d/back-rows");
+      return (three) => m.buildCableRowScene(three, "high");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

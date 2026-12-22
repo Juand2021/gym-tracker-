@@ -35,6 +35,8 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Remo con máquina de discos": "bar",
   "Remo con máquina": "bar",
   "Remo unilateral con agarre de polea": "side",
+  "Remo unilateral en máquina con discos": "side",
+  "Remo unilateral en polea alta": "side",
   "Remo unilateral (agarre al tronco)": "side",
   "Face pull": "machine",
   "Aperturas posteriores en poleas cruzadas": "side",

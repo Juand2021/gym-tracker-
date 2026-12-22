@@ -74,6 +74,14 @@ describe("barbell-plates", () => {
     assert.deepEqual(recovered.platesPerSide, [25, 10, 2.5]);
   });
 
+  it("el remo unilateral en máquina solo carga la palanca del brazo que trabaja", () => {
+    const exercise = "Remo unilateral en máquina con discos";
+    assert.equal(hasBarbellPlatePicker(exercise), true);
+    assert.equal(getBaseEquipmentLbs(exercise), 0);
+    assert.equal(getLoadSides(exercise), 1);
+    assert.equal(hasBarbellPlatePicker("Remo unilateral con agarre de polea"), false);
+  });
+
   it("calcula total espejado barra + discos", () => {
     assert.equal(totalLbs(45, []), 45);
     assert.equal(totalLbs(45, [45]), 135);

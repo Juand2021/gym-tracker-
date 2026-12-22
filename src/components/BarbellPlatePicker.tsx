@@ -9,6 +9,7 @@ import {
   getSleeveCapacity,
   isCurlMachineExercise,
   isPlateMachineExercise,
+  isUnilateralPlateMachineExercise,
   isSmithExercise,
 } from "@/lib/barbell-plates";
 import {
@@ -147,7 +148,15 @@ function SmithStage({ plates, leaving, pulse, sideLbs, floatTag, onRemoveOuter }
 
 const MACHINE_SLEEVE_Y = 105;
 
-function PlateMachineStage({ plates, leaving, pulse, floatTag, onRemoveOuter }: StageProps) {
+/** Con `single` se trabaja un brazo: solo lleva discos la palanca derecha. */
+function PlateMachineStage({
+  plates,
+  leaving,
+  pulse,
+  floatTag,
+  onRemoveOuter,
+  single = false,
+}: StageProps & { single?: boolean }) {
   const sleeve = { barY: MACHINE_SLEEVE_Y, sleeveLen: 95, collarW: 8, plates, leaving, onRemoveOuter };
 
   return (
@@ -180,7 +189,7 @@ function PlateMachineStage({ plates, leaving, pulse, floatTag, onRemoveOuter }: 
 
       {/* Tubos de carga con discos */}
       <g className="pk-rig">
-        <LoadedSleeve side="left" innerX={138} {...sleeve} />
+        <LoadedSleeve side="left" innerX={138} {...sleeve} {...(single && { plates: [], leaving: false })} />
         <LoadedSleeve side="right" innerX={282} {...sleeve} />
       </g>
 
@@ -210,7 +219,7 @@ function PlateMachineStage({ plates, leaving, pulse, floatTag, onRemoveOuter }: 
         </g>
       ))}
 
-      <FloatTags tag={floatTag} leftX={70} rightX={350} y={40} />
+      <FloatTags tag={floatTag} leftX={single ? 350 : 70} rightX={350} y={40} />
     </PlateStage>
   );
 }
@@ -292,6 +301,13 @@ const EQUIPMENT = {
     backLabel: "Volver a discos",
     Stage: PlateMachineStage,
   },
+  machineSingle: {
+    label: "Máquina de discos · un brazo",
+    hint: "Discos en lb solo del brazo que trabaja · se guarda en kg",
+    manualLabel: "Peso manual (otra máquina)",
+    backLabel: "Volver a discos",
+    Stage: (stage: StageProps) => <PlateMachineStage {...stage} single />,
+  },
   barbell: {
     label: "Barra olímpica",
     hint: `Barra ${formatBarbellLbs(OLYMPIC_BAR_LBS)} lb · discos en lb por lado · se guarda en kg`,
@@ -308,9 +324,11 @@ export function BarbellPlatePicker(props: Props) {
         ? "smith"
         : isCurlMachineExercise(props.exercise)
           ? "curl"
-          : isPlateMachineExercise(props.exercise)
-            ? "machine"
-            : "barbell"
+          : isUnilateralPlateMachineExercise(props.exercise)
+            ? "machineSingle"
+            : isPlateMachineExercise(props.exercise)
+              ? "machine"
+              : "barbell"
     ];
   return (
     <PlateLoaderSheet

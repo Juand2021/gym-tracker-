@@ -108,6 +108,20 @@ test("el concentrado en banco comparte grupo con el de la pierna", () => {
   assert.equal(getGroupAnchor(g), "Bíceps unilateral concentrado");
 });
 
+test("el remo unilateral agrupa máquina, polea y polea alta sin renombrar el histórico", () => {
+  const g = getVariantGroup("Remo unilateral con agarre de polea");
+  assert.ok(g);
+  assert.deepEqual(
+    g.variants.map((v) => v.exercise),
+    [
+      "Remo unilateral en máquina con discos",
+      "Remo unilateral con agarre de polea",
+      "Remo unilateral en polea alta",
+    ],
+  );
+  assert.equal(getVariantGroup("Remo en máquina con discos"), null);
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

@@ -114,6 +114,15 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "remo-unilateral",
+    title: "Remo unilateral",
+    variants: [
+      { exercise: "Remo unilateral en máquina con discos", label: "Máquina" },
+      { exercise: "Remo unilateral con agarre de polea", label: "Polea" },
+      { exercise: "Remo unilateral en polea alta", label: "Polea alta" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [
