@@ -75,7 +75,14 @@ test("las elevaciones laterales tienen cable, una y dos mancuernas", () => {
       "Elevaciones laterales con mancuernas",
     ],
   );
-  assert.equal(getVariantGroup("Elevaciones hacia el frente unilaterales con cable"), null);
+});
+
+test("las elevaciones al frente conservan el nombre histórico y van aparte de las laterales", () => {
+  const g = getVariantGroup("Elevaciones hacia el frente con barra olímpica");
+  assert.ok(g);
+  assert.equal(g, getVariantGroup("Elevaciones hacia el frente con barra recta en polea"));
+  assert.equal(getGroupAnchor(g), "Elevaciones hacia el frente unilaterales con cable");
+  assert.notEqual(g, getVariantGroup("Elevaciones unilaterales con cable"));
 });
 
 test("no hay ejercicios en dos grupos", () => {

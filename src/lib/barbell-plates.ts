@@ -17,6 +17,7 @@ const BARBELL_EXERCISES = new Set([
   "Press banca",
   "Press inclinado con barra",
   "Encogimiento de hombros",
+  "Elevaciones hacia el frente con barra olímpica",
   "Sentadilla libre",
   "Peso muerto rumano",
 ]);

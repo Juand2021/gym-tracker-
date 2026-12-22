@@ -138,6 +138,27 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildLateralRaiseScene(three, "dumbbell-both");
     },
   },
+  "Elevaciones hacia el frente unilaterales con cable": {
+    label: "Animación 3D: elevaciones hacia el frente a un brazo con polea",
+    load: async () => {
+      const m = await import("@/components/exercise3d/front-raise");
+      return (three) => m.buildFrontRaiseScene(three, "cable-single");
+    },
+  },
+  "Elevaciones hacia el frente con barra recta en polea": {
+    label: "Animación 3D: elevaciones hacia el frente con barra recta en polea",
+    load: async () => {
+      const m = await import("@/components/exercise3d/front-raise");
+      return (three) => m.buildFrontRaiseScene(three, "cable-bar");
+    },
+  },
+  "Elevaciones hacia el frente con barra olímpica": {
+    label: "Animación 3D: elevaciones hacia el frente con barra olímpica",
+    load: async () => {
+      const m = await import("@/components/exercise3d/front-raise");
+      return (three) => m.buildFrontRaiseScene(three, "barbell");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

@@ -35,6 +35,9 @@ describe("barbell-plates", () => {
     assert.equal(hasBarbellPlatePicker("Press banca"), true);
     assert.equal(hasBarbellPlatePicker("Encogimiento de hombros"), true);
     assert.equal(hasBarbellPlatePicker("Sentadilla libre"), true);
+    assert.equal(hasBarbellPlatePicker("Elevaciones hacia el frente con barra olímpica"), true);
+    assert.equal(hasBarbellPlatePicker("Elevaciones hacia el frente con barra recta en polea"), false);
+    assert.equal(hasMachineStackPicker("Elevaciones hacia el frente con barra recta en polea"), true);
     assert.equal(hasBarbellPlatePicker("Peso muerto rumano"), true);
     assert.equal(hasBarbellPlatePicker("Remo en máquina con discos"), true);
     assert.equal(hasBarbellPlatePicker("Press francés con barra Z"), false);

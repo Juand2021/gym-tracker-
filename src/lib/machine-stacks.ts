@@ -47,6 +47,7 @@ export const MACHINE_STACKS: MachineStackConfig[] = [
   { exercise: "Curl de bíceps con polea", ...CABLE_STACK },
   { exercise: "Bíceps con polea", ...CABLE_STACK },
   { exercise: "Elevaciones unilaterales con cable", ...CABLE_STACK },
+  { exercise: "Elevaciones hacia el frente con barra recta en polea", ...CABLE_STACK },
   {
     exercise: "Elevaciones hacia el frente unilaterales con cable",
     ...CABLE_STACK,

@@ -45,6 +45,22 @@ const ORBIT: CameraOrbit = {
   target: [0, 1.18, 0],
 };
 
+/** Barra recta corta para polea, a lo largo del eje X. */
+export function buildStraightBar(three: T, steel: THREE.Material, accent: THREE.Material) {
+  const bar = new three.Group();
+  const BAR_LEN = 0.62;
+  const shaft = new three.Mesh(new three.CylinderGeometry(0.0145, 0.0145, BAR_LEN, 20), steel);
+  shaft.rotation.z = Math.PI / 2;
+  bar.add(shaft);
+  for (const s of [-1, 1]) {
+    const cap = new three.Mesh(new three.CylinderGeometry(0.02, 0.02, 0.03, 16), accent);
+    cap.rotation.z = Math.PI / 2;
+    cap.position.x = s * (BAR_LEN / 2 + 0.005);
+    bar.add(cap);
+  }
+  return bar;
+}
+
 export function buildOverheadExtensionScene(three: T, grip: OverheadGrip): ExerciseScene {
   const scene = new three.Scene();
   const mats = makeMaterials(three);
@@ -101,17 +117,7 @@ export function buildOverheadExtensionScene(three: T, grip: OverheadGrip): Exerc
   let bar: THREE.Group | null = null;
 
   if (grip === "bar") {
-    bar = new three.Group();
-    const BAR_LEN = 0.62;
-    const shaft = new three.Mesh(new three.CylinderGeometry(0.0145, 0.0145, BAR_LEN, 20), steel);
-    shaft.rotation.z = Math.PI / 2;
-    bar.add(shaft);
-    for (const s of [-1, 1]) {
-      const cap = new three.Mesh(new three.CylinderGeometry(0.02, 0.02, 0.03, 16), accent);
-      cap.rotation.z = Math.PI / 2;
-      cap.position.x = s * (BAR_LEN / 2 + 0.005);
-      bar.add(cap);
-    }
+    bar = buildStraightBar(three, steel, accent);
     scene.add(bar);
   } else {
     const ropeMat = new three.MeshStandardMaterial({ color: 0x2c2f36, roughness: 0.9, metalness: 0 });

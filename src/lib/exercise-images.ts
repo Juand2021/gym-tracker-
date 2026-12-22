@@ -53,6 +53,9 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Elevaciones laterales con mancuernas": "/exercises/elevaciones-laterales-cable.png",
   "Elevaciones hacia el frente unilaterales con cable":
     "/exercises/elevaciones-frente-cable.png",
+  "Elevaciones hacia el frente con barra recta en polea":
+    "/exercises/elevaciones-frente-cable.png",
+  "Elevaciones hacia el frente con barra olímpica": "/exercises/elevaciones-frente-cable.png",
   "Face-pull o reverse peck deck": "/exercises/reverse-peck-deck.png",
   "Encogimiento de hombros": "/exercises/encogimiento-hombros.png",
   "Sentadilla libre": "/exercises/sentadilla-libre.png",

@@ -46,7 +46,17 @@ const SEATED_ORBIT: CameraOrbit = {
 };
 
 /** Barra olímpica con discos, a lo largo del eje X. */
-export function buildBarbell(three: T, steel: THREE.Material, dark: THREE.Material) {
+export function buildBarbell(
+  three: T,
+  steel: THREE.Material,
+  dark: THREE.Material,
+  /** Discos de cada lado: [posición en x, radio, grosor]. */
+  plates: readonly (readonly [number, number, number])[] = [
+    [0.72, 0.225, 0.05],
+    [0.775, 0.225, 0.05],
+    [0.82, 0.16, 0.03],
+  ],
+) {
   const bar = new three.Group();
   const shaft = new three.Mesh(new three.CylinderGeometry(0.0145, 0.0145, 1.32, 20), steel);
   shaft.rotation.z = Math.PI / 2;
@@ -61,11 +71,7 @@ export function buildBarbell(three: T, steel: THREE.Material, dark: THREE.Materi
     collar.rotation.z = Math.PI / 2;
     collar.position.x = s * 0.675;
     bar.add(collar);
-    for (const [x, r, w] of [
-      [0.72, 0.225, 0.05],
-      [0.775, 0.225, 0.05],
-      [0.82, 0.16, 0.03],
-    ] as const) {
+    for (const [x, r, w] of plates) {
       const plate = new three.Mesh(new three.CylinderGeometry(r, r, w, 48), plateMat);
       plate.rotation.z = Math.PI / 2;
       plate.position.x = s * x;

@@ -55,6 +55,8 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Elevaciones unilaterales con mancuerna": "dumbbell",
   "Elevaciones laterales con mancuernas": "dumbbell",
   "Elevaciones hacia el frente unilaterales con cable": "side",
+  "Elevaciones hacia el frente con barra recta en polea": "machine",
+  "Elevaciones hacia el frente con barra olímpica": "bar",
   "Face-pull o reverse peck deck": "machine",
   "Encogimiento de hombros": "bar",
   "Sentadilla libre": "bar",

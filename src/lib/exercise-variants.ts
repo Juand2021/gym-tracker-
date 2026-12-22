@@ -72,6 +72,15 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "elevaciones-frente",
+    title: "Elevaciones hacia el frente",
+    variants: [
+      { exercise: "Elevaciones hacia el frente unilaterales con cable", label: "Un brazo" },
+      { exercise: "Elevaciones hacia el frente con barra recta en polea", label: "Barra recta" },
+      { exercise: "Elevaciones hacia el frente con barra olímpica", label: "Olímpica" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [
