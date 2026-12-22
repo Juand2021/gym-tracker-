@@ -81,6 +81,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "face-pull",
+    title: "Face pull",
+    variants: [
+      { exercise: "Face pull", label: "Cuerda" },
+      { exercise: "Aperturas posteriores en poleas cruzadas", label: "Poleas cruzadas" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [

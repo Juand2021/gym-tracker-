@@ -24,6 +24,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Remo unilateral con agarre de polea": "/exercises/remo-unilateral.png",
   "Remo unilateral (agarre al tronco)": "/exercises/remo-unilateral.png",
   "Face pull": "/exercises/face-pull.png",
+  "Aperturas posteriores en poleas cruzadas": "/exercises/face-pull.png",
   "Curl martillo": "/exercises/curl-martillo.png",
   "Bíceps con mancuernas": "/exercises/biceps-mancuernas.png",
   "Bíceps unilateral concentrado": "/exercises/biceps-concentrado.png",

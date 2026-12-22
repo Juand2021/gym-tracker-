@@ -85,6 +85,12 @@ test("las elevaciones al frente conservan el nombre histórico y van aparte de l
   assert.notEqual(g, getVariantGroup("Elevaciones unilaterales con cable"));
 });
 
+test("face pull agrupa la cuerda y las poleas cruzadas", () => {
+  const g = getVariantGroup("Aperturas posteriores en poleas cruzadas");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Face pull");
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

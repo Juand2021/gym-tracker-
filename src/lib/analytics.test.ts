@@ -65,6 +65,11 @@ describe("Analytics: getIntensityZone & MuscleGroups", () => {
   test("asigna grupos musculares correctos", () => {
     assert.equal(getExerciseMuscleGroup("Press banca"), "Pecho");
     assert.equal(getExerciseMuscleGroup("Dominadas"), "Espalda");
+    assert.equal(
+      getExerciseMuscleGroup("Aperturas posteriores en poleas cruzadas"),
+      getExerciseMuscleGroup("Face pull"),
+    );
+    assert.equal(getExerciseMuscleGroup("Aperturas con poleas"), "Pecho");
     assert.equal(getExerciseMuscleGroup("Sentadilla libre"), "Pierna");
     assert.equal(getExerciseMuscleGroup("Press militar con mancuernas"), "Hombro");
     assert.equal(getExerciseMuscleGroup("Curl martillo"), "Bíceps");

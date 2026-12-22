@@ -37,6 +37,7 @@ export const MACHINE_STACKS: MachineStackConfig[] = [
   { exercise: "Remo unilateral con agarre de polea", ...CABLE_STACK },
   { exercise: "Remo unilateral (agarre al tronco)", ...CABLE_STACK },
   { exercise: "Face pull", ...CABLE_STACK },
+  { exercise: "Aperturas posteriores en poleas cruzadas", ...CABLE_STACK },
   { exercise: "Cruce de poleas alto", ...CABLE_STACK },
   { exercise: "Aperturas con poleas", ...CABLE_STACK },
   { exercise: "Extensión de tríceps con cuerda", ...CABLE_STACK },

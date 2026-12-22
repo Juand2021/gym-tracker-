@@ -159,6 +159,20 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildFrontRaiseScene(three, "barbell");
     },
   },
+  "Face pull": {
+    label: "Animación 3D: face pull sentado con cuerda",
+    load: async () => {
+      const m = await import("@/components/exercise3d/face-pull");
+      return m.buildFacePullScene;
+    },
+  },
+  "Aperturas posteriores en poleas cruzadas": {
+    label: "Animación 3D: aperturas posteriores en poleas cruzadas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/face-pull");
+      return m.buildReverseCableFlyScene;
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

@@ -61,6 +61,20 @@ export function buildStraightBar(three: T, steel: THREE.Material, accent: THREE.
   return bar;
 }
 
+/** Cabo trenzado de cuerda, a lo largo de Y con largo 1 (se estira con placeBetween). */
+export function buildRopeStrand(three: T, material: THREE.Material) {
+  const pts: THREE.Vector3[] = [];
+  const N = 48;
+  for (let k = 0; k <= N; k++) {
+    const a = (k / N) * Math.PI * 2 * 9;
+    pts.push(new three.Vector3(Math.cos(a) * 0.006, k / N - 0.5, Math.sin(a) * 0.006));
+  }
+  return new three.Mesh(
+    new three.TubeGeometry(new three.CatmullRomCurve3(pts), 160, 0.0105, 8, false),
+    material,
+  );
+}
+
 export function buildOverheadExtensionScene(three: T, grip: OverheadGrip): ExerciseScene {
   const scene = new three.Scene();
   const mats = makeMaterials(three);
@@ -122,16 +136,7 @@ export function buildOverheadExtensionScene(three: T, grip: OverheadGrip): Exerc
   } else {
     const ropeMat = new three.MeshStandardMaterial({ color: 0x2c2f36, roughness: 0.9, metalness: 0 });
     for (let i = 0; i < 2; i++) {
-      const pts: THREE.Vector3[] = [];
-      const N = 48;
-      for (let k = 0; k <= N; k++) {
-        const a = (k / N) * Math.PI * 2 * 9;
-        pts.push(new three.Vector3(Math.cos(a) * 0.006, k / N - 0.5, Math.sin(a) * 0.006));
-      }
-      const strand = new three.Mesh(
-        new three.TubeGeometry(new three.CatmullRomCurve3(pts), 160, 0.0105, 8, false),
-        ropeMat,
-      );
+      const strand = buildRopeStrand(three, ropeMat);
       scene.add(strand);
       strands.push(strand);
       const stopper = new three.Mesh(new three.SphereGeometry(0.026, 20, 14), accent);

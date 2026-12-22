@@ -37,6 +37,7 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Remo unilateral con agarre de polea": "side",
   "Remo unilateral (agarre al tronco)": "side",
   "Face pull": "machine",
+  "Aperturas posteriores en poleas cruzadas": "side",
   "Curl martillo": "dumbbell",
   "Bíceps con mancuernas": "dumbbell",
   "Bíceps unilateral concentrado": "dumbbell",
