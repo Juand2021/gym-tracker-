@@ -42,6 +42,7 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Bíceps con mancuernas": "dumbbell",
   "Bíceps con mancuernas unilateral": "dumbbell",
   "Bíceps unilateral concentrado": "dumbbell",
+  "Bíceps unilateral concentrado en banco": "dumbbell",
   "Curl de bíceps con polea": "machine",
   "Bíceps con polea": "machine",
   "Bíceps barra Z": "bar",

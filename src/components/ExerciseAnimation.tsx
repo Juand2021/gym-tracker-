@@ -222,6 +222,20 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return m.buildShrugScene;
     },
   },
+  "Bíceps unilateral concentrado": {
+    label: "Animación 3D: curl concentrado con el codo en la pierna",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildConcentrationCurlScene(three, "thigh");
+    },
+  },
+  "Bíceps unilateral concentrado en banco": {
+    label: "Animación 3D: curl concentrado con el brazo en el respaldo del banco",
+    load: async () => {
+      const m = await import("@/components/exercise3d/curls");
+      return (three) => m.buildConcentrationCurlScene(three, "bench");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

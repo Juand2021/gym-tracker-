@@ -361,3 +361,125 @@ export function buildShrugScene(three: T): ExerciseScene {
   update(0);
   return { scene, camera, update, dispose: () => disposeScene(scene) };
 }
+
+// ── Curl concentrado a un brazo ───────────────────────────────
+export type ConcentrationCurlKind = "thigh" | "bench";
+
+const THIGH_ORBIT: CameraOrbit = {
+  angle: -0.4,
+  sweep: 0.3,
+  radius: 3.5,
+  height: 1.35,
+  target: [0, 0.62, 0.2],
+};
+const BACKREST_ORBIT: CameraOrbit = {
+  angle: 0.8,
+  sweep: 0.28,
+  radius: 4.4,
+  height: 1.7,
+  target: [0.1, 0.86, 0.12],
+};
+
+/**
+ * Curl concentrado con el brazo derecho. "thigh": sentado, con el codo apoyado
+ * por dentro del muslo. "bench": de pie detrás de un banco con el respaldo
+ * vertical, la axila sobre el borde y todo el tríceps contra el respaldo.
+ */
+export function buildConcentrationCurlScene(
+  three: T,
+  kind: ConcentrationCurlKind,
+): ExerciseScene {
+  const scene = new three.Scene();
+  const mats = makeMaterials(three);
+  const { steel, accent } = createStage(three, scene);
+  const { pad, frame, rubber } = sceneMaterials(three);
+  const onThigh = kind === "thigh";
+
+  const man = buildMannequin(three);
+  scene.add(man.root);
+  if (onThigh) {
+    addSeatBench(three, scene, accent);
+    sit(man, 0.45);
+    man.spine.rotation.x = 0.8;
+  } else {
+    man.root.position.set(0, -0.06, 0);
+    man.spine.rotation.x = 0.35;
+    man.legs.left.hip.rotation.set(-0.5, 0, -0.08);
+    man.legs.left.knee.rotation.set(0.6, 0, 0);
+    man.legs.right.hip.rotation.set(0.12, 0, 0.05);
+    man.legs.right.knee.rotation.set(0.35, 0, 0);
+  }
+
+  const { right: working, left: free } = man.arms;
+  const fist = buildFist(three, mats.skin, mats.deep, 1);
+  working.grip.add(fist);
+  const freeFist = buildFist(three, mats.skin, mats.deep, 1);
+  free.grip.add(freeFist);
+  const dumbbell = buildDumbbell(three, steel, rubber, accent);
+  scene.add(dumbbell);
+
+  scene.updateMatrixWorld(true);
+  const shoulder = working.shoulder.getWorldPosition(new three.Vector3());
+  // Codo fijo: es el apoyo que da la estabilidad del ejercicio
+  const elbow = onThigh
+    ? new three.Vector3(0.125, 0.61, 0.36)
+    : new three.Vector3(shoulder.x + 0.09, shoulder.y - 0.275, shoulder.z + 0.075);
+
+  if (!onThigh) {
+    // Banco con el respaldo a 90°: el tríceps queda contra la cara del asiento
+    const x = elbow.x + 0.03;
+    const face = elbow.z - 0.05;
+    const top = shoulder.y - 0.085;
+    const height = top - 0.5;
+    scene.add(box(three, pad, [0.28, height, 0.06], [x, 0.5 + height / 2, face - 0.03]));
+    scene.add(box(three, accent, [0.282, height, 0.012], [x, 0.5 + height / 2, face - 0.066]));
+    scene.add(box(three, pad, [0.28, 0.07, 0.4], [x, 0.455, face + 0.2]));
+    scene.add(box(three, accent, [0.282, 0.012, 0.402], [x, 0.414, face + 0.2]));
+    scene.add(box(three, frame, [0.06, 0.42, 0.06], [x, 0.21, face + 0.2]));
+    scene.add(box(three, frame, [0.06, 0.05, 0.7], [x, 0.025, face + 0.17]));
+    for (const dz of [-0.16, 0.5]) {
+      scene.add(box(three, frame, [0.4, 0.05, 0.07], [x, 0.025, face + dz]));
+    }
+  }
+
+  const camera = new three.PerspectiveCamera(30, 1, 0.1, 20);
+  const target = new three.Vector3();
+  const pole = new three.Vector3();
+  const dir = new three.Vector3();
+  const axis = new three.Vector3();
+  const across = new three.Vector3(1, 0, 0);
+  const from = rad(8);
+  const to = rad(onThigh ? 128 : 140);
+
+  function update(t: number) {
+    // 0 = brazo colgando, 1 = mancuerna arriba, con el codo siempre apoyado
+    const up = repCycle(t, 3, [0.36, 0.14, 0.36, 0.14]);
+    const theta = from + (to - from) * up;
+    scene.updateMatrixWorld(true);
+
+    forearmDir(dir, theta);
+    // Apoyado en la pierna, el antebrazo cruza un poco hacia el centro
+    if (onThigh) dir.setX(-0.16 - 0.16 * Math.sin(theta)).normalize();
+    target.copy(elbow).addScaledVector(dir, MANNEQUIN.forearmToGrip);
+    pole.subVectors(elbow, shoulder);
+    solveArmIK(three, working, target, pole);
+    // Agarre supino: mango a lo ancho, perpendicular al antebrazo
+    axis.copy(across).addScaledVector(dir, -across.dot(dir)).normalize();
+    orientFist(three, fist, working, axis);
+    working.grip.getWorldPosition(dumbbell.position);
+    dumbbell.quaternion.setFromUnitVectors(across, axis);
+    swellBiceps(working, up);
+
+    // Mano libre sobre el otro muslo
+    if (onThigh) target.set(-0.25, 0.655, 0.34);
+    else target.set(-0.13, 0.79, 0.19);
+    pole.set(-1, 0.1, -0.5);
+    solveArmIK(three, free, target, pole);
+    orientFist(three, freeFist, free, across);
+
+    orbitCamera(three, camera, t, onThigh ? THIGH_ORBIT : BACKREST_ORBIT);
+  }
+
+  update(0);
+  return { scene, camera, update, dispose: () => disposeScene(scene) };
+}

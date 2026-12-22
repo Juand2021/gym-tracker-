@@ -102,6 +102,12 @@ test("los curls conservan los nombres con historial como primera variante", () =
   assert.equal(getVariantGroup("Curl martillo"), null);
 });
 
+test("el concentrado en banco comparte grupo con el de la pierna", () => {
+  const g = getVariantGroup("Bíceps unilateral concentrado en banco");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Bíceps unilateral concentrado");
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

@@ -29,6 +29,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Bíceps con mancuernas": "/exercises/biceps-mancuernas.png",
   "Bíceps con mancuernas unilateral": "/exercises/biceps-mancuernas.png",
   "Bíceps unilateral concentrado": "/exercises/biceps-concentrado.png",
+  "Bíceps unilateral concentrado en banco": "/exercises/biceps-concentrado.png",
   "Curl de bíceps con polea": "/exercises/curl-biceps-polea.png",
   "Bíceps con polea": "/exercises/curl-biceps-polea.png",
   "Bíceps polea": "/exercises/curl-biceps-polea.png",

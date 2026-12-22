@@ -106,6 +106,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "biceps-concentrado",
+    title: "Bíceps unilateral concentrado",
+    variants: [
+      { exercise: "Bíceps unilateral concentrado", label: "En la pierna" },
+      { exercise: "Bíceps unilateral concentrado en banco", label: "En el banco" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [
