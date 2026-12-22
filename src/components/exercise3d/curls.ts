@@ -373,17 +373,20 @@ const THIGH_ORBIT: CameraOrbit = {
   target: [0, 0.62, 0.2],
 };
 const BACKREST_ORBIT: CameraOrbit = {
-  angle: 0.8,
-  sweep: 0.28,
-  radius: 4.4,
+  angle: 0.38,
+  sweep: 0.36,
+  radius: 4,
   height: 1.7,
-  target: [0.1, 0.86, 0.12],
+  target: [0.14, 0.8, 0.28],
 };
+/** Inclinación del respaldo respecto al piso. */
+const BACKREST_DEG = 72;
 
 /**
  * Curl concentrado con el brazo derecho. "thigh": sentado, con el codo apoyado
- * por dentro del muslo. "bench": de pie detrás de un banco con el respaldo
- * vertical, la axila sobre el borde y todo el tríceps contra el respaldo.
+ * por dentro del muslo. "bench": de pie detrás de un banco inclinado, recostado
+ * sobre el respaldo: la axila en el borde, todo el tríceps contra el cojín y la
+ * mano libre agarrada del costado.
  */
 export function buildConcentrationCurlScene(
   three: T,
@@ -402,12 +405,13 @@ export function buildConcentrationCurlScene(
     sit(man, 0.45);
     man.spine.rotation.x = 0.8;
   } else {
-    man.root.position.set(0, -0.06, 0);
-    man.spine.rotation.x = 0.35;
-    man.legs.left.hip.rotation.set(-0.5, 0, -0.08);
-    man.legs.left.knee.rotation.set(0.6, 0, 0);
-    man.legs.right.hip.rotation.set(0.12, 0, 0.05);
-    man.legs.right.knee.rotation.set(0.35, 0, 0);
+    // Tronco volcado sobre el respaldo y hacia el brazo que trabaja
+    man.root.position.set(0, -0.07, 0);
+    man.spine.rotation.set(0.6, 0, -0.14);
+    man.legs.left.hip.rotation.set(-0.42, 0, -0.12);
+    man.legs.left.knee.rotation.set(0.62, 0, 0);
+    man.legs.right.hip.rotation.set(0.2, 0, 0.04);
+    man.legs.right.knee.rotation.set(0.34, 0, 0);
   }
 
   const { right: working, left: free } = man.arms;
@@ -420,26 +424,47 @@ export function buildConcentrationCurlScene(
 
   scene.updateMatrixWorld(true);
   const shoulder = working.shoulder.getWorldPosition(new three.Vector3());
+  // Bajando por el respaldo (hacia el asiento) y saliendo de su cara
+  const tilt = rad(90 - BACKREST_DEG);
+  const down = new three.Vector3(0, -Math.cos(tilt), Math.sin(tilt));
+  const out = new three.Vector3(0, Math.sin(tilt), Math.cos(tilt));
   // Codo fijo: es el apoyo que da la estabilidad del ejercicio
   const elbow = onThigh
     ? new three.Vector3(0.125, 0.61, 0.36)
-    : new three.Vector3(shoulder.x + 0.09, shoulder.y - 0.275, shoulder.z + 0.075);
+    : shoulder.clone().addScaledVector(down, 0.292).setX(shoulder.x + 0.05);
+  const freeGrip = new three.Vector3(-0.25, 0.655, 0.34);
 
   if (!onThigh) {
-    // Banco con el respaldo a 90°: el tríceps queda contra la cara del asiento
-    const x = elbow.x + 0.03;
-    const face = elbow.z - 0.05;
-    const top = shoulder.y - 0.085;
-    const height = top - 0.5;
-    scene.add(box(three, pad, [0.28, height, 0.06], [x, 0.5 + height / 2, face - 0.03]));
-    scene.add(box(three, accent, [0.282, height, 0.012], [x, 0.5 + height / 2, face - 0.066]));
-    scene.add(box(three, pad, [0.28, 0.07, 0.4], [x, 0.455, face + 0.2]));
-    scene.add(box(three, accent, [0.282, 0.012, 0.402], [x, 0.414, face + 0.2]));
-    scene.add(box(three, frame, [0.06, 0.42, 0.06], [x, 0.21, face + 0.2]));
-    scene.add(box(three, frame, [0.06, 0.05, 0.7], [x, 0.025, face + 0.17]));
-    for (const dz of [-0.16, 0.5]) {
-      scene.add(box(three, frame, [0.4, 0.05, 0.07], [x, 0.025, face + dz]));
+    const width = 0.28;
+    const x = shoulder.x + 0.09;
+    // Borde superior del cojín, justo debajo de la axila
+    const edge = shoulder.clone().addScaledVector(down, 0.085).addScaledVector(out, -0.052).setX(x);
+    const length = (edge.y - 0.5) / Math.cos(tilt);
+    const back = new three.Group();
+    back.position.copy(edge);
+    back.rotation.x = -tilt;
+    scene.add(back);
+    back.add(box(three, pad, [width, length, 0.06], [0, -length / 2, -0.03]));
+    back.add(box(three, accent, [width + 0.002, length, 0.012], [0, -length / 2, -0.066]));
+    back.add(box(three, frame, [0.06, length - 0.1, 0.04], [0, -length / 2, -0.092]));
+
+    const seatZ = edge.z + length * Math.sin(tilt);
+    scene.add(box(three, pad, [width, 0.07, 0.4], [x, 0.455, seatZ + 0.2]));
+    scene.add(box(three, accent, [width + 0.002, 0.012, 0.402], [x, 0.414, seatZ + 0.2]));
+    scene.add(box(three, frame, [0.06, 0.42, 0.06], [x, 0.21, seatZ + 0.18]));
+    scene.add(box(three, frame, [0.06, 0.05, 0.75], [x, 0.025, seatZ + 0.05]));
+    for (const dz of [-0.32, 0.42]) {
+      scene.add(box(three, frame, [0.4, 0.05, 0.07], [x, 0.025, seatZ + dz]));
     }
+    // Puntal que sostiene el respaldo inclinado
+    const strut = new three.Mesh(new three.CylinderGeometry(0.022, 0.022, 1, 16), steel);
+    const joint = edge.clone().addScaledVector(down, length * 0.5).addScaledVector(out, -0.1);
+    placeBetween(three, strut, joint, new three.Vector3(x, 0.05, seatZ - 0.28));
+    scene.add(strut);
+
+    // La mano libre se agarra del costado del respaldo
+    freeGrip.copy(edge).addScaledVector(down, 0.2).addScaledVector(out, -0.02);
+    freeGrip.x = x - width / 2 - 0.012;
   }
 
   const camera = new three.PerspectiveCamera(30, 1, 0.1, 20);
@@ -448,8 +473,9 @@ export function buildConcentrationCurlScene(
   const dir = new three.Vector3();
   const axis = new three.Vector3();
   const across = new three.Vector3(1, 0, 0);
-  const from = rad(8);
-  const to = rad(onThigh ? 128 : 140);
+  const freeAxis = onThigh ? across : down.clone().negate();
+  const from = rad(onThigh ? 8 : 27);
+  const to = rad(onThigh ? 128 : 148);
 
   function update(t: number) {
     // 0 = brazo colgando, 1 = mancuerna arriba, con el codo siempre apoyado
@@ -470,12 +496,10 @@ export function buildConcentrationCurlScene(
     dumbbell.quaternion.setFromUnitVectors(across, axis);
     swellBiceps(working, up);
 
-    // Mano libre sobre el otro muslo
-    if (onThigh) target.set(-0.25, 0.655, 0.34);
-    else target.set(-0.13, 0.79, 0.19);
-    pole.set(-1, 0.1, -0.5);
-    solveArmIK(three, free, target, pole);
-    orientFist(three, freeFist, free, across);
+    // Mano libre: sobre el otro muslo, o agarrada del respaldo
+    pole.set(-1, onThigh ? 0.1 : -0.7, onThigh ? -0.5 : 0.3);
+    solveArmIK(three, free, freeGrip, pole);
+    orientFist(three, freeFist, free, freeAxis);
 
     orbitCamera(three, camera, t, onThigh ? THIGH_ORBIT : BACKREST_ORBIT);
   }
