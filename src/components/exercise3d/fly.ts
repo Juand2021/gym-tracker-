@@ -49,6 +49,22 @@ const ARM_R = 0.57;
 const TOP_Y = 1.92;
 const HAND_Y = 1.0;
 
+/** Manija en D: mango a lo largo de Y y estribo con argolla hacia +Z. */
+export function buildDHandle(three: T, steel: THREE.Material, dark: THREE.Material) {
+  const handle = new three.Group();
+  handle.add(new three.Mesh(new three.CylinderGeometry(0.016, 0.016, 0.12, 14), dark));
+  const apex = new three.Vector3(0, 0, 0.075);
+  for (const y of [-0.06, 0.06]) {
+    const rod = new three.Mesh(new three.CylinderGeometry(0.007, 0.007, 1, 8), steel);
+    placeBetween(three, rod, new three.Vector3(0, y, 0), apex);
+    handle.add(rod);
+  }
+  const eye = new three.Mesh(new three.TorusGeometry(0.014, 0.005, 8, 16), steel);
+  eye.position.copy(apex);
+  handle.add(eye);
+  return handle;
+}
+
 export function buildFlyScene(three: T, kind: FlyKind): ExerciseScene {
   const scene = new three.Scene();
   const mats = makeMaterials(three);
@@ -137,20 +153,7 @@ export function buildFlyScene(three: T, kind: FlyKind): ExerciseScene {
       scene.add(wheel);
       const cable = new three.Mesh(new three.CylinderGeometry(0.006, 0.006, 1, 8), steel);
       scene.add(cable);
-      // Manija en D
-      const handle = new three.Group();
-      const bar = new three.Mesh(new three.CylinderGeometry(0.016, 0.016, 0.12, 14), dark);
-      handle.add(bar);
-      // Estribo: dos varillas desde los extremos del mango hasta la argolla (hacia +Z)
-      const apex = new three.Vector3(0, 0, 0.075);
-      for (const y of [-0.06, 0.06]) {
-        const rod = new three.Mesh(new three.CylinderGeometry(0.007, 0.007, 1, 8), steel);
-        placeBetween(three, rod, new three.Vector3(0, y, 0), apex);
-        handle.add(rod);
-      }
-      const eye = new three.Mesh(new three.TorusGeometry(0.014, 0.005, 8, 16), steel);
-      eye.position.copy(apex);
-      handle.add(eye);
+      const handle = buildDHandle(three, steel, dark);
       scene.add(handle);
       cables.push({ cable, handle, pulley });
     }

@@ -16,6 +16,8 @@ const DUMBBELL_EXERCISES = new Set([
   "Contracción de antebrazo",
   "Aducción de antebrazo",
   "Press militar con mancuernas",
+  "Elevaciones unilaterales con mancuerna",
+  "Elevaciones laterales con mancuernas",
 ]);
 
 export type DumbbellOption = {

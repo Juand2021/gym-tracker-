@@ -64,6 +64,20 @@ test("el press militar en Smith comparte grupo con el de mancuernas", () => {
   assert.equal(getGroupAnchor(g), "Press militar con mancuernas");
 });
 
+test("las elevaciones laterales tienen cable, una y dos mancuernas", () => {
+  const g = getVariantGroup("Elevaciones unilaterales con cable");
+  assert.ok(g);
+  assert.deepEqual(
+    g.variants.map((v) => v.exercise),
+    [
+      "Elevaciones unilaterales con cable",
+      "Elevaciones unilaterales con mancuerna",
+      "Elevaciones laterales con mancuernas",
+    ],
+  );
+  assert.equal(getVariantGroup("Elevaciones hacia el frente unilaterales con cable"), null);
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

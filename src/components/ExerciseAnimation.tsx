@@ -117,6 +117,27 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildShoulderPressScene(three, "smith");
     },
   },
+  "Elevaciones unilaterales con cable": {
+    label: "Animación 3D: elevaciones laterales a un brazo con cable",
+    load: async () => {
+      const m = await import("@/components/exercise3d/lateral-raise");
+      return (three) => m.buildLateralRaiseScene(three, "cable");
+    },
+  },
+  "Elevaciones unilaterales con mancuerna": {
+    label: "Animación 3D: elevaciones laterales a un brazo con mancuerna",
+    load: async () => {
+      const m = await import("@/components/exercise3d/lateral-raise");
+      return (three) => m.buildLateralRaiseScene(three, "dumbbell-single");
+    },
+  },
+  "Elevaciones laterales con mancuernas": {
+    label: "Animación 3D: elevaciones laterales a dos brazos con mancuernas",
+    load: async () => {
+      const m = await import("@/components/exercise3d/lateral-raise");
+      return (three) => m.buildLateralRaiseScene(three, "dumbbell-both");
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {
