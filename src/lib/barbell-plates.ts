@@ -1,6 +1,12 @@
 /** Barra olímpica típica en gyms con discos en lb. */
 export const OLYMPIC_BAR_LBS = 45;
 
+/**
+ * Barra guiada de la máquina Smith (lb). Se asume igual a la olímpica; algunas
+ * máquinas la contrapesan y pesa menos: ajustar aquí si cambia la del gym.
+ */
+export const SMITH_BAR_LBS = 45;
+
 /** Discos disponibles por lado (lb). */
 export const PLATE_LBS: number[] = [2.5, 5, 10, 25, 45];
 
@@ -51,12 +57,25 @@ export type BarbellLoad = {
   totalKg: number;
 };
 
-export function isPlateMachineExercise(exercise: string): boolean {
-  if (PLATE_MACHINE_EXERCISES.has(exercise)) return true;
-  const key = exercise
+function normalizeName(exercise: string): string {
+  return exercise
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase();
+}
+
+/**
+ * Cualquier ejercicio en máquina Smith, actual o futuro, se carga con discos:
+ * basta con que el nombre diga "Smith".
+ */
+export function isSmithExercise(exercise: string): boolean {
+  return /\bsmith\b/.test(normalizeName(exercise));
+}
+
+export function isPlateMachineExercise(exercise: string): boolean {
+  if (isSmithExercise(exercise)) return false;
+  if (PLATE_MACHINE_EXERCISES.has(exercise)) return true;
+  const key = normalizeName(exercise);
   return (
     key.includes("remo en maquina") ||
     key.includes("remo con maquina") ||
@@ -82,10 +101,15 @@ export function formatBarbellTriggerKg(kg: number): string {
 }
 
 export function hasBarbellPlatePicker(exercise: string): boolean {
-  return BARBELL_EXERCISES.has(exercise) || isPlateMachineExercise(exercise);
+  return (
+    BARBELL_EXERCISES.has(exercise) ||
+    isSmithExercise(exercise) ||
+    isPlateMachineExercise(exercise)
+  );
 }
 
 export function getBaseEquipmentLbs(exercise: string): number {
+  if (isSmithExercise(exercise)) return SMITH_BAR_LBS;
   return isPlateMachineExercise(exercise) ? 0 : OLYMPIC_BAR_LBS;
 }
 

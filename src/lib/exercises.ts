@@ -114,6 +114,7 @@ function inferLoadMode(exercise: string): LoadMode {
     return "bodyweight";
   }
   if (
+    name.includes("smith") ||
     name.includes("barra") ||
     name.includes("sentadilla") ||
     name.includes("peso muerto") ||

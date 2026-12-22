@@ -2,10 +2,12 @@
 
 import {
   OLYMPIC_BAR_LBS,
+  SMITH_BAR_LBS,
   formatBarbellLbs,
   getBaseEquipmentLbs,
   getSleeveCapacity,
   isPlateMachineExercise,
+  isSmithExercise,
 } from "@/lib/barbell-plates";
 import {
   FloatTags,
@@ -76,6 +78,65 @@ function OlympicBarStage({ plates, leaving, pulse, sideLbs, floatTag, onRemoveOu
       </g>
 
       <FloatTags tag={floatTag} leftX={50} rightX={370} y={42} />
+    </PlateStage>
+  );
+}
+
+/* ---------- Máquina Smith: barra guiada entre dos rieles ---------- */
+
+const SMITH_RAILS_X = [150, 270];
+
+function SmithStage({ plates, leaving, pulse, sideLbs, floatTag, onRemoveOuter }: StageProps) {
+  // Los rieles sostienen la barra: no se dobla aunque lleve mucho peso.
+  const sleeve = { barY: OLY_BAR_Y, sleeveLen: OLY_SLEEVE_LEN, plates, leaving, onRemoveOuter };
+  const shaftW = SHAFT_X1 - SHAFT_X0;
+  const y = OLY_BAR_Y;
+
+  return (
+    <PlateStage pulse={pulse} viewBox="0 8 420 174">
+      <PlateDefs>
+        <linearGradient id="pk-smith-frame" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#2a2a2a" />
+          <stop offset="50%" stopColor="#4a4a4a" />
+          <stop offset="100%" stopColor="#1c1c1c" />
+        </linearGradient>
+      </PlateDefs>
+
+      <FloorShadow cx={210} cy={170} sideLbs={sideLbs} baseRx={140} />
+
+      {/* Estructura: travesaño, columnas, rieles, topes y patas */}
+      <rect x={138} y={14} width={144} height={10} rx={3} fill="url(#pk-smith-frame)" stroke="#555" strokeWidth="1" />
+      {SMITH_RAILS_X.map((x) => (
+        <g key={x}>
+          <rect x={x - 7} y={22} width={14} height={144} fill="url(#pk-smith-frame)" stroke="#555" strokeWidth="1" />
+          <rect x={x - 1.5} y={26} width={3} height={136} rx={1.5} fill="url(#pk-steel)" />
+          {[44, 60, 124, 140].map((hy) => (
+            <circle key={hy} cx={x + (x < 210 ? 11 : -11)} cy={hy} r={2} fill="#ff6b00" fillOpacity="0.7" />
+          ))}
+          <rect x={x - 18} y={164} width={36} height={7} rx={2} fill="#1c1c1c" stroke="#4a4a4a" strokeWidth="1" />
+        </g>
+      ))}
+
+      <g className="pk-rig">
+        <rect x={SHAFT_X0} y={y - 4.5} width={shaftW} height={9} rx={2} fill="url(#pk-steel)" stroke="#3c3c3c" strokeWidth="0.6" />
+        <rect x={164} y={y - 4.5} width={30} height={9} fill="url(#pk-knurl)" opacity="0.7" />
+        <rect x={226} y={y - 4.5} width={30} height={9} fill="url(#pk-knurl)" opacity="0.7" />
+        <rect x={SHAFT_X0 + 2} y={y - 3.4} width={shaftW - 4} height={1.2} rx={0.6} fill="#fff" fillOpacity="0.75" />
+
+        {/* Carros que deslizan la barra por los rieles */}
+        {SMITH_RAILS_X.map((x) => (
+          <rect key={x} x={x - 9} y={y - 12} width={18} height={24} rx={3} fill="#161616" stroke="#ff6b00" strokeWidth="1.6" />
+        ))}
+
+        <text x="210" y="118" fill="#9a9a9a" fontSize="8" fontWeight="bold" fontFamily="monospace" textAnchor="middle" letterSpacing="1">
+          {formatBarbellLbs(SMITH_BAR_LBS)} LB
+        </text>
+
+        <LoadedSleeve side="left" innerX={OLY_LEFT_INNER_X} {...sleeve} />
+        <LoadedSleeve side="right" innerX={OLY_RIGHT_INNER_X} {...sleeve} />
+      </g>
+
+      <FloatTags tag={floatTag} leftX={50} rightX={370} y={36} />
     </PlateStage>
   );
 }
@@ -152,24 +213,50 @@ function PlateMachineStage({ plates, leaving, pulse, floatTag, onRemoveOuter }: 
   );
 }
 
+/** Textos y dibujo de cada equipo que se carga con discos. */
+const EQUIPMENT = {
+  smith: {
+    label: "Máquina Smith",
+    hint: `Barra guiada ${formatBarbellLbs(SMITH_BAR_LBS)} lb · discos en lb por lado · se guarda en kg`,
+    manualLabel: "Peso manual (otra máquina)",
+    backLabel: "Volver a discos",
+    Stage: SmithStage,
+  },
+  machine: {
+    label: "Máquina de discos",
+    hint: "Máquina con soporte en pecho · discos en lb por lado · se guarda en kg",
+    manualLabel: "Peso manual (otra máquina)",
+    backLabel: "Volver a discos",
+    Stage: PlateMachineStage,
+  },
+  barbell: {
+    label: "Barra olímpica",
+    hint: `Barra ${formatBarbellLbs(OLYMPIC_BAR_LBS)} lb · discos en lb por lado · se guarda en kg`,
+    manualLabel: "Peso manual (otra barra)",
+    backLabel: "Volver a barra",
+    Stage: OlympicBarStage,
+  },
+};
+
 export function BarbellPlatePicker(props: Props) {
-  const isMachine = isPlateMachineExercise(props.exercise);
+  const { label, hint, manualLabel, backLabel, Stage } =
+    EQUIPMENT[
+      isSmithExercise(props.exercise)
+        ? "smith"
+        : isPlateMachineExercise(props.exercise)
+          ? "machine"
+          : "barbell"
+    ];
   return (
     <PlateLoaderSheet
       {...props}
-      equipmentLabel={isMachine ? "Máquina de discos" : "Barra olímpica"}
-      hint={
-        isMachine
-          ? "Máquina con soporte en pecho · discos en lb por lado · se guarda en kg"
-          : `Barra ${formatBarbellLbs(OLYMPIC_BAR_LBS)} lb · discos en lb por lado · se guarda en kg`
-      }
+      equipmentLabel={label}
+      hint={hint}
       baseLbs={getBaseEquipmentLbs(props.exercise)}
       capacity={getSleeveCapacity(props.exercise)}
-      manualLabel={isMachine ? "Peso manual (otra máquina)" : "Peso manual (otra barra)"}
-      backLabel={isMachine ? "Volver a discos" : "Volver a barra"}
-      renderStage={(stage) =>
-        isMachine ? <PlateMachineStage {...stage} /> : <OlympicBarStage {...stage} />
-      }
+      manualLabel={manualLabel}
+      backLabel={backLabel}
+      renderStage={(stage) => <Stage {...stage} />}
     />
   );
 }
