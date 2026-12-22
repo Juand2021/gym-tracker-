@@ -67,8 +67,8 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     title: "Elevaciones laterales",
     variants: [
       { exercise: "Elevaciones unilaterales con cable", label: "Cable" },
-      { exercise: "Elevaciones unilaterales con mancuerna", label: "1 mancuerna" },
-      { exercise: "Elevaciones laterales con mancuernas", label: "2 mancuernas" },
+      { exercise: "Elevaciones unilaterales con mancuerna", label: "1 manc." },
+      { exercise: "Elevaciones laterales con mancuernas", label: "2 manc." },
     ],
   },
   {
