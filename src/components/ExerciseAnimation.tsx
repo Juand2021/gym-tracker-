@@ -357,6 +357,11 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
   },
 };
 
+/** Nombres de todos los ejercicios que tienen animación 3D. */
+export function listAnimatedExercises(): string[] {
+  return Object.keys(ANIMATIONS);
+}
+
 export function hasExerciseAnimation(exercise: string): boolean {
   return exercise in ANIMATIONS;
 }

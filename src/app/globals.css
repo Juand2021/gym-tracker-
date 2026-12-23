@@ -6301,3 +6301,59 @@ button.en-last:active {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
+
+/* Catálogo de ejercicios (validación de animaciones, métricas e historial) */
+.cg-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+}
+.cg-badge.is-on {
+  color: #7ee2a8;
+  background: rgba(60, 200, 130, 0.16);
+}
+.cg-noanim {
+  padding: 1.2rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.65);
+}
+.cg-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  padding: 0.85rem;
+}
+.cg-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cg-stats b {
+  font-size: 1.15rem;
+}
+.cg-stats span {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+.cg-h {
+  margin: 0.4rem 0 0.5rem;
+  font-weight: 700;
+}
+.cg-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.cg-session {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.85rem;
+}
+.cg-session span {
+  color: rgba(255, 255, 255, 0.75);
+}
