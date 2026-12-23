@@ -271,6 +271,62 @@ const ANIMATIONS: Record<string, { label: string; load: () => Promise<(three: Th
       return (three) => m.buildCableRowScene(three, "high");
     },
   },
+  "Sentadilla libre": {
+    label: "Animación 3D: sentadilla libre con barra",
+    load: async () => {
+      const m = await import("@/components/exercise3d/squat-deadlift");
+      return (three) => m.buildSquatScene(three, "free");
+    },
+  },
+  "Sentadilla en máquina Smith": {
+    label: "Animación 3D: sentadilla en máquina Smith",
+    load: async () => {
+      const m = await import("@/components/exercise3d/squat-deadlift");
+      return (three) => m.buildSquatScene(three, "smith");
+    },
+  },
+  "Peso muerto rumano": {
+    label: "Animación 3D: peso muerto rumano con barra olímpica",
+    load: async () => {
+      const m = await import("@/components/exercise3d/squat-deadlift");
+      return m.buildRomanianDeadliftScene;
+    },
+  },
+  "Extensión de espalda": {
+    label: "Animación 3D: extensión de espalda en banco con disco",
+    load: async () => {
+      const m = await import("@/components/exercise3d/leg-machines");
+      return m.buildBackExtensionScene;
+    },
+  },
+  "Extensión de cuádriceps": {
+    label: "Animación 3D: extensión de cuádriceps en máquina",
+    load: async () => {
+      const m = await import("@/components/exercise3d/leg-machines");
+      return m.buildLegExtensionScene;
+    },
+  },
+  "Prensa de pierna": {
+    label: "Animación 3D: prensa de pierna",
+    load: async () => {
+      const m = await import("@/components/exercise3d/leg-machines");
+      return m.buildLegPressScene;
+    },
+  },
+  "Extensión de gemelos": {
+    label: "Animación 3D: extensión de gemelos en máquina con discos",
+    load: async () => {
+      const m = await import("@/components/exercise3d/leg-machines");
+      return m.buildCalfRaiseScene;
+    },
+  },
+  "Aducción de cadera": {
+    label: "Animación 3D: aducción de cadera en máquina",
+    load: async () => {
+      const m = await import("@/components/exercise3d/leg-machines");
+      return m.buildHipAdductionScene;
+    },
+  },
   "Cruce de poleas alto": {
     label: "Animación 3D: cruce de poleas alto",
     load: async () => {

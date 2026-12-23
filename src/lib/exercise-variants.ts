@@ -123,6 +123,14 @@ export const EXERCISE_VARIANT_GROUPS: ExerciseVariantGroup[] = [
     ],
   },
   {
+    id: "sentadilla",
+    title: "Sentadilla",
+    variants: [
+      { exercise: "Sentadilla libre", label: "Libre" },
+      { exercise: "Sentadilla en máquina Smith", label: "Máquina Smith" },
+    ],
+  },
+  {
     id: "dominadas",
     title: "Dominadas",
     variants: [

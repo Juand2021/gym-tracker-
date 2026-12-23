@@ -66,6 +66,7 @@ export const EXERCISE_IMAGES: Record<string, string> = {
   "Face-pull o reverse peck deck": "/exercises/reverse-peck-deck.png",
   "Encogimiento de hombros": "/exercises/encogimiento-hombros.png",
   "Sentadilla libre": "/exercises/sentadilla-libre.png",
+  "Sentadilla en máquina Smith": "/exercises/sentadilla-libre.png",
   "Peso muerto rumano": "/exercises/peso-muerto-rumano.png",
   "Extensión de espalda": "/exercises/extension-espalda.png",
   "Extensión de cuádriceps": "/exercises/extension-cuadriceps.png",

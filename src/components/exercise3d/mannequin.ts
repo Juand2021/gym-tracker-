@@ -40,7 +40,13 @@ export type ArmRig = {
   side: 1 | -1;
 };
 
-export type LegRig = { hip: THREE.Group; knee: THREE.Group; side: 1 | -1 };
+export type LegRig = {
+  hip: THREE.Group;
+  knee: THREE.Group;
+  /** Tobillo: rota el pie. */
+  foot: THREE.Group;
+  side: 1 | -1;
+};
 
 export type Mannequin = {
   root: THREE.Group;
@@ -256,7 +262,7 @@ function buildLeg(three: T, mats: Mats, side: 1 | -1) {
   const sole = new three.Mesh(new three.BoxGeometry(0.1, 0.018, 0.26), mats.sole);
   sole.position.set(0, -0.058, 0.05);
   foot.add(sole);
-  return { hip, knee, side } as LegRig;
+  return { hip, knee, foot, side } as LegRig;
 }
 
 export function buildMannequin(three: T): Mannequin {
@@ -439,6 +445,55 @@ export function solveArmIK(
   const hLocal = H.applyMatrix4(shInv).sub(rig.elbow.position).normalize();
   rig.elbow.quaternion.setFromUnitVectors(down, hLocal);
   rig.elbow.updateMatrixWorld(true);
+}
+
+/** Gira `node` hasta la orientación de ejes `x`, `y`, `z` (en el mundo). */
+function setWorldBasis(
+  three: T,
+  node: THREE.Object3D,
+  x: THREE.Vector3,
+  y: THREE.Vector3,
+  z: THREE.Vector3,
+) {
+  const world = new three.Quaternion().setFromRotationMatrix(new three.Matrix4().makeBasis(x, y, z));
+  const parent = (node.parent as THREE.Object3D).getWorldQuaternion(new three.Quaternion());
+  node.quaternion.copy(parent.invert().multiply(world));
+  node.updateMatrixWorld(true);
+}
+
+/**
+ * IK de la pierna: deja el tobillo en `ankle` (mundo) con la rodilla apuntando
+ * hacia `pole`. La rodilla solo dobla en su bisagra, como una de verdad.
+ */
+export function solveLegIK(three: T, rig: LegRig, ankle: THREE.Vector3, pole: THREE.Vector3) {
+  const L1 = MANNEQUIN.thigh;
+  const L2 = MANNEQUIN.shin;
+  (rig.hip.parent as THREE.Object3D).updateMatrixWorld(true);
+  const H = rig.hip.getWorldPosition(new three.Vector3());
+  const dir = new three.Vector3().subVectors(ankle, H);
+  const d = Math.min(Math.max(dir.length(), 0.1), L1 + L2 - 0.001);
+  dir.normalize();
+  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const front = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
+  const K = H.clone().addScaledVector(dir, a).addScaledVector(front, h);
+  const A = H.clone().addScaledVector(dir, d);
+  // Bisagra: eje común al muslo y a la canilla
+  const hinge = new three.Vector3().crossVectors(front, dir).normalize();
+  for (const [node, from, to] of [
+    [rig.hip, H, K],
+    [rig.knee, K, A],
+  ] as const) {
+    const up = new three.Vector3().subVectors(from, to).normalize();
+    setWorldBasis(three, node, hinge, up, new three.Vector3().crossVectors(hinge, up));
+  }
+}
+
+/** Orienta el pie en el mundo: `toes` hacia dónde apunta y `up` el lado contrario a la suela. */
+export function orientFoot(three: T, rig: LegRig, toes: THREE.Vector3, up: THREE.Vector3) {
+  const y = up.clone().normalize();
+  const x = new three.Vector3().crossVectors(y, toes).normalize();
+  setWorldBasis(three, rig.foot, x, y, new three.Vector3().crossVectors(x, y));
 }
 
 /**
