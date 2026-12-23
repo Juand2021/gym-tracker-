@@ -189,7 +189,10 @@ export function ExerciseCatalog({
                 key={e.name}
                 type="button"
                 className="ct-row"
-                onClick={() => setSelected(e.name)}
+                onClick={() => {
+                  setSelected(e.name);
+                  window.scrollTo({ top: 0 });
+                }}
               >
                 <span className={`ct-thumb ${thumb ? "" : "is-empty"}`}>
                   {thumb ? (
