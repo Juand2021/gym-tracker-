@@ -65,6 +65,11 @@ describe("Analytics: getIntensityZone & MuscleGroups", () => {
   test("asigna grupos musculares correctos", () => {
     assert.equal(getExerciseMuscleGroup("Press banca"), "Pecho");
     assert.equal(getExerciseMuscleGroup("Dominadas"), "Espalda");
+    // Todas las variantes de agarre deben caer en un grupo real (nunca "Otros").
+    assert.equal(getExerciseMuscleGroup("Press inclinado con mancuernas"), "Pecho");
+    assert.equal(getExerciseMuscleGroup("Press inclinado en máquina Smith"), "Pecho");
+    assert.equal(getExerciseMuscleGroup("Jalón al pecho"), "Espalda");
+    assert.equal(getExerciseMuscleGroup("Elevación de piernas"), "Abdomen y Core");
     assert.equal(
       getExerciseMuscleGroup("Aperturas posteriores en poleas cruzadas"),
       getExerciseMuscleGroup("Face pull"),
