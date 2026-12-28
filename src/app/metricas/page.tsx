@@ -27,8 +27,15 @@ import { getExerciseImage } from "@/lib/exercise-images";
 import { getLoadHint } from "@/lib/exercises";
 import { loadCustomRoutines } from "@/lib/custom-routines";
 import { fetchJsonCached, readCachedJson, readSession, writeSession } from "@/lib/client-cache";
+import { formatShortDate } from "@/lib/exercise-history";
 import { computeExercisePrs } from "@/lib/metrics";
-import { buildFamilies, compareVariants, familyOf } from "@/lib/exercise-families";
+import {
+  buildFamilies,
+  compareVariants,
+  defaultVariant,
+  familyOf,
+  variantLabelOf,
+} from "@/lib/exercise-families";
 import type { BodyWeightEntry, Workout } from "@/lib/types";
 
 function fmt(n: number, digits = 1) {
@@ -55,7 +62,10 @@ export default function MetricasPage() {
     function pickExercise(list: Workout[], routineNames: string[]) {
       const names = new Set(list.flatMap((w) => w.sets.map((s) => s.exercise)));
       const saved = readSession<string>("metricas:exercise");
-      if (saved && (names.has(saved) || routineNames.includes(saved))) {
+      if (
+        saved &&
+        buildFamilies([...names, ...routineNames]).some((f) => f.variants.some((v) => v.exercise === saved))
+      ) {
         setExercise(saved);
         return;
       }
@@ -144,18 +154,6 @@ export default function MetricasPage() {
     [loggedExercises, pendingExercises],
   );
 
-  const families = useMemo(() => buildFamilies(exerciseOptions), [exerciseOptions]);
-  const family = useMemo(() => (exercise ? familyOf(exercise) : null), [exercise]);
-  const familyVariants = useMemo(() => {
-    if (!family) return [];
-    const available = new Set(exerciseOptions);
-    return family.variants.filter((v) => available.has(v.exercise));
-  }, [family, exerciseOptions]);
-  const comparison = useMemo(
-    () => (family && familyVariants.length > 1 ? compareVariants(workouts, { ...family, variants: familyVariants }) : []),
-    [family, familyVariants, workouts],
-  );
-
   const analyticsOptions = useMemo(
     () => ({
       timeRange,
@@ -163,6 +161,18 @@ export default function MetricasPage() {
       movingAverageWindow: 3,
     }),
     [timeRange, filterHighReps],
+  );
+
+  // Familias: todos los ejercicios de la app, cada uno con todas sus variantes
+  const families = useMemo(() => buildFamilies(exerciseOptions), [exerciseOptions]);
+  const loggedSet = useMemo(() => new Set(loggedExercises), [loggedExercises]);
+  const family = useMemo(() => (exercise ? familyOf(exercise) : null), [exercise]);
+  const comparison = useMemo(
+    () =>
+      family && family.variants.length > 1
+        ? compareVariants(workouts, weights, family, analyticsOptions)
+        : [],
+    [family, workouts, weights, analyticsOptions],
   );
 
   // 1. KPIs
@@ -294,7 +304,7 @@ export default function MetricasPage() {
                       value={family?.id ?? ""}
                       onChange={(e) => {
                         const fam = families.find((f) => f.id === e.target.value);
-                        if (fam) chooseExercise(fam.variants[0].exercise);
+                        if (fam) chooseExercise(defaultVariant(workouts, fam));
                       }}
                       disabled={families.length === 0}
                       className="field mt-select"
@@ -310,6 +320,7 @@ export default function MetricasPage() {
                                 <option key={f.id} value={f.id}>
                                   {f.title}
                                   {f.variants.length > 1 ? ` · ${f.variants.length}` : ""}
+                                  {f.variants.some((v) => loggedSet.has(v.exercise)) ? "" : " (sin registros)"}
                                 </option>
                               ))}
                           </optgroup>
@@ -328,9 +339,9 @@ export default function MetricasPage() {
                   </button>
                 </div>
 
-                {familyVariants.length > 1 ? (
-                  <div className="mt-range" role="tablist" aria-label="Variante del ejercicio">
-                    {familyVariants.map((v) => (
+                {family && family.variants.length > 1 ? (
+                  <div className="mt-range mt-variants" role="tablist" aria-label="Variante del ejercicio">
+                    {family.variants.map((v) => (
                       <button
                         key={v.exercise}
                         type="button"
@@ -435,7 +446,7 @@ export default function MetricasPage() {
           {/* Comparación de variantes del mismo ejercicio */}
           {comparison.length > 1 ? (
             <section className="card space-y-2 p-4 sm:p-5" aria-label="Comparar variantes">
-              <h3 className="label text-xs">Comparar variantes · {family?.title}</h3>
+              <h3 className="label text-xs">Comparar variantes · {family?.title} · histórico</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="text-[var(--muted)]">
@@ -454,11 +465,16 @@ export default function MetricasPage() {
                         className={row.exercise === exercise ? "text-[var(--accent)]" : ""}
                         onClick={() => chooseExercise(row.exercise)}
                       >
-                        <td className="py-1.5 pr-2 font-semibold">{row.label}</td>
+                        <td className="py-1.5 pr-2">
+                          <span className="font-semibold">{row.label}</span>
+                          <span className="block text-[10px] text-[var(--muted)]">
+                            {getLoadHint(row.exercise)?.short}
+                          </span>
+                        </td>
                         <td className="py-1.5 pr-2 text-right">{row.sessions ? `${fmt(row.bestWeightKg)} kg` : "—"}</td>
-                        <td className="py-1.5 pr-2 text-right">{row.sessions ? `${fmt(row.best1rm)} kg` : "—"}</td>
+                        <td className="py-1.5 pr-2 text-right">{row.best1rm ? `${fmt(row.best1rm)} kg` : "—"}</td>
                         <td className="py-1.5 pr-2 text-right">{row.sessions}</td>
-                        <td className="py-1.5 text-right">{row.lastDate ?? "—"}</td>
+                        <td className="py-1.5 text-right">{row.lastDate ? formatShortDate(row.lastDate) : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -526,7 +542,10 @@ export default function MetricasPage() {
                         ) : null}
                         <div className="min-w-0">
                           <p className="font-semibold text-sm leading-snug truncate text-[var(--ink)]">
-                            {pr.exercise}
+                            {familyOf(pr.exercise).title}
+                            {variantLabelOf(pr.exercise) ? (
+                              <span className="text-[var(--accent)]"> · {variantLabelOf(pr.exercise)}</span>
+                            ) : null}
                           </p>
                           <p className="mt-0.5 text-xs text-[var(--muted)]">
                             {pr.bestWeight} kg × {pr.bestReps} · {pr.date}

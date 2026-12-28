@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildFamilies, compareVariants, familyOf } from "./exercise-families.ts";
+import { getExerciseMuscleGroup } from "./analytics.ts";
+import { buildFamilies, compareVariants, defaultVariant, familyOf } from "./exercise-families.ts";
+import { EXERCISE_VARIANT_GROUPS } from "./exercise-variants.ts";
+import { ALL_ROUTINE_EXERCISES } from "./routines.ts";
 import type { Workout } from "./types.ts";
 
 const workouts: Workout[] = [
@@ -19,16 +22,34 @@ const workouts: Workout[] = [
   },
 ];
 
-test("las variantes forman una sola familia y solo salen las registradas", () => {
-  const fams = buildFamilies([
-    "Remo unilateral con agarre de polea",
-    "Remo unilateral en máquina con discos",
-    "Ejercicio raro",
-  ]);
-  assert.equal(fams.length, 2);
-  const remo = fams.find((f) => f.id === "remo-unilateral")!;
-  assert.deepEqual(remo.variants.map((v) => v.label), ["Máquina", "Polea"]);
-  assert.equal(remo.muscle, "Espalda");
+test("todos los ejercicios de la app están en una familia, con todas sus variantes y un músculo real", () => {
+  const families = buildFamilies(["Ejercicio raro"]);
+  const all = families.flatMap((f) => f.variants.map((v) => v.exercise));
+  assert.equal(new Set(all).size, all.length);
+  for (const name of ALL_ROUTINE_EXERCISES) assert.ok(all.includes(name), name);
+  for (const g of EXERCISE_VARIANT_GROUPS) {
+    const family = families.find((f) => f.id === g.id)!;
+    assert.deepEqual(family.variants, g.variants);
+    for (const v of g.variants) assert.equal(getExerciseMuscleGroup(v.exercise), family.muscle, v.exercise);
+  }
+  for (const f of families) if (f.id !== "Ejercicio raro") assert.notEqual(f.muscle, "Otros", f.title);
+});
+
+test("al elegir la familia se abre la última variante entrenada", () => {
+  const remo = familyOf("Remo unilateral en polea alta");
+  assert.equal(defaultVariant(workouts, remo), "Remo unilateral con agarre de polea");
+  assert.equal(defaultVariant([], remo), "Remo unilateral en máquina con discos");
+});
+
+test("el 1RM de dominadas suma el peso corporal", () => {
+  const sets = [{ id: "d", exercise: "Dominadas", weightKg: 0, reps: 10, setNumber: 1 }];
+  const rows = compareVariants(
+    [{ id: "d", date: "2026-12-01", notes: "", createdAt: "", sets }],
+    [{ id: "p", date: "2026-12-01", weightKg: 75 }],
+    familyOf("Dominadas"),
+  );
+  assert.equal(rows.find((r) => r.label === "Prono")!.best1rm, 100);
+  assert.equal(rows.find((r) => r.label === "Neutro")!.best1rm, null);
 });
 
 test("un ejercicio sin variantes es su propia familia", () => {
@@ -38,7 +59,7 @@ test("un ejercicio sin variantes es su propia familia", () => {
 });
 
 test("la comparación mantiene separado el historial de cada variante", () => {
-  const rows = compareVariants(workouts, familyOf("Remo unilateral con agarre de polea"));
+  const rows = compareVariants(workouts, [], familyOf("Remo unilateral con agarre de polea"));
   const polea = rows.find((r) => r.label === "Polea")!;
   const maquina = rows.find((r) => r.label === "Máquina")!;
   assert.equal(polea.sessions, 2);

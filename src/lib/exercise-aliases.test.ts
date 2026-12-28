@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { canonicalExerciseName } from "./exercise-aliases.ts";
+import { EXERCISE_VARIANT_GROUPS } from "./exercise-variants.ts";
+import { ALL_ROUTINE_EXERCISES } from "./routines.ts";
 
 describe("exercise-aliases", () => {
   it("unifica Face-pull o reverse peck deck con Face pull", () => {
@@ -28,6 +30,14 @@ describe("exercise-aliases", () => {
     ]) {
       assert.equal(canonicalExerciseName(variant), "Crunch de polea alta", variant);
     }
+  });
+
+  it("los nombres oficiales no cambian (protege el historial)", () => {
+    const names = [
+      ...ALL_ROUTINE_EXERCISES,
+      ...EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise)),
+    ];
+    for (const name of names) assert.equal(canonicalExerciseName(name), name);
   });
 
   it("deja intactos los demás nombres", () => {

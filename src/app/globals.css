@@ -5402,6 +5402,13 @@ button.en-last:active {
     0 4px 12px rgba(255, 77, 26, 0.3);
 }
 
+/* Pestañas de variante: la etiqueta puede ocupar dos líneas sin salirse */
+.mt-variants .mt-range-btn {
+  min-width: 0;
+  padding: 0.2rem 0.4rem;
+  line-height: 1.15;
+}
+
 /* Lista de mejores marcas */
 .mt-pr-list {
   display: flex;

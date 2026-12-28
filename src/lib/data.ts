@@ -288,6 +288,7 @@ export async function createWorkout(
     sets: input.sets.map((set, index) => ({
       id: `temp-${index}`,
       ...set,
+      exercise: normalizeExerciseName(set.exercise),
       orderIndex: set.orderIndex ?? index,
     })),
   };
@@ -378,6 +379,7 @@ export async function updateWorkout(
     sets: input.sets.map((set, index) => ({
       id: `temp-${index}`,
       ...set,
+      exercise: normalizeExerciseName(set.exercise),
       orderIndex: set.orderIndex ?? index,
     })),
   };

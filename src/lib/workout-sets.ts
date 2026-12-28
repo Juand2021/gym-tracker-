@@ -6,6 +6,7 @@
  * se leen con 1 sola lectura. Durante la transición se escriben ambas copias con los mismos ids.
  */
 import { canonicalExerciseName } from "./exercise-aliases.ts";
+import { exerciseTags } from "./exercise-tags.ts";
 import type { CreateWorkoutInput, WorkoutSet } from "./types.ts";
 
 export function mapSet(id: string, data: Record<string, unknown>): WorkoutSet {
@@ -40,11 +41,13 @@ export function embeddedSets(data: Record<string, unknown>): WorkoutSet[] | null
 /**
  * Forma en que se guardan las series dentro del entreno. Cada una lleva el mismo id que su copia en la
  * subcolección: así editar o borrar no necesita leer la subcolección para encontrarlas.
+ * El nombre se guarda ya unificado y con su familia y variante; `exercise` sigue siendo el dato que
+ * manda al leer, así que los entrenos antiguos sin esas etiquetas funcionan igual.
  */
 export function setsForDoc(sets: CreateWorkoutInput["sets"], ids: string[]) {
   return sets.map((set, index) => ({
     id: ids[index],
-    exercise: set.exercise,
+    ...exerciseTags(set.exercise),
     weightKg: set.weightKg,
     reps: set.reps,
     setNumber: set.setNumber,
@@ -54,5 +57,5 @@ export function setsForDoc(sets: CreateWorkoutInput["sets"], ids: string[]) {
 
 /** Copia de una serie para la subcolección (igual que antes: sin el id, que es el del documento). */
 export function subcollectionSet(set: ReturnType<typeof setsForDoc>[number]) {
-  return { exercise: set.exercise, weightKg: set.weightKg, reps: set.reps, setNumber: set.setNumber, orderIndex: set.orderIndex };
+  return { exercise: set.exercise, familyId: set.familyId, variant: set.variant, weightKg: set.weightKg, reps: set.reps, setNumber: set.setNumber, orderIndex: set.orderIndex };
 }
