@@ -149,6 +149,9 @@ export function getExerciseMuscleGroup(exercise: string): string {
     return "Abdomen y Core";
   }
   if (name.includes("press inclinado")) return "Pecho";
+  // "Aducción Antebrazo" no es la aducción de cadera.
+  if (name.includes("antebrazo")) return "Antebrazo";
+  if (/hip th?ru(st|sh)/.test(name)) return "Pierna";
   if (
     name.includes("pecho") ||
     name.includes("banca") ||

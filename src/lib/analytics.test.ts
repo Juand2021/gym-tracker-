@@ -70,6 +70,11 @@ describe("Analytics: getIntensityZone & MuscleGroups", () => {
     assert.equal(getExerciseMuscleGroup("Press inclinado en máquina Smith"), "Pecho");
     assert.equal(getExerciseMuscleGroup("Jalón al pecho"), "Espalda");
     assert.equal(getExerciseMuscleGroup("Elevación de piernas"), "Abdomen y Core");
+    // Nombres que ya existen en el historial y no están en el catálogo.
+    assert.equal(getExerciseMuscleGroup("Aducción Antebrazo"), "Antebrazo");
+    assert.equal(getExerciseMuscleGroup("Contracción Antebrazo"), "Antebrazo");
+    assert.equal(getExerciseMuscleGroup("Aducción de cadera"), "Pierna");
+    assert.equal(getExerciseMuscleGroup("Hip trush"), "Pierna");
     assert.equal(
       getExerciseMuscleGroup("Aperturas posteriores en poleas cruzadas"),
       getExerciseMuscleGroup("Face pull"),
