@@ -18,6 +18,16 @@ describe("exercise-aliases", () => {
     );
   });
 
+  it("une los nombres de agosto con su ejercicio actual, sin tocar los demás", () => {
+    assert.equal(canonicalExerciseName("Remo con máquina"), "Remo en máquina con discos");
+    assert.equal(canonicalExerciseName("Bíceps barra Z"), "Curl de bíceps con barra Z");
+    assert.equal(canonicalExerciseName("Contracción Antebrazo"), "Curl de antebrazo con mancuernas");
+    assert.equal(canonicalExerciseName("Aducción Antebrazo"), "Curl inverso de antebrazo con mancuernas");
+    // Son otros ejercicios: siguen aparte.
+    assert.equal(canonicalExerciseName("Curl de bíceps con polea"), "Curl de bíceps con polea");
+    assert.equal(canonicalExerciseName("Hip trush"), "Hip trush");
+  });
+
   it("unifica todas las variantes del crunch en polea", () => {
     for (const variant of [
       "Crunch de polea alta",

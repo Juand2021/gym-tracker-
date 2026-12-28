@@ -11,6 +11,11 @@ export const EXERCISE_ALIASES: Record<string, string> = {
   "remo unilateral (agarre al tronco)": "Remo unilateral con agarre de polea",
   // Era el mismo ejercicio registrado con dos nombres (espalda y hombro)
   "Face-pull o reverse peck deck": "Face pull",
+  // Nombres de agosto de 2026, unidos a su ejercicio actual (confirmado por Juan Diego)
+  "Remo con máquina": "Remo en máquina con discos",
+  "Bíceps barra Z": "Curl de bíceps con barra Z",
+  "Contracción Antebrazo": "Curl de antebrazo con mancuernas",
+  "Aducción Antebrazo": "Curl inverso de antebrazo con mancuernas",
 };
 
 /** Minúsculas, sin tildes y con espacios simples, para comparar variantes escritas a mano. */
