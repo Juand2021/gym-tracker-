@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { BarbellPlatePicker } from "@/components/BarbellPlatePicker";
+import { ExerciseCatalog } from "@/components/ExerciseCatalog";
 import { ExerciseAnimation, hasExerciseAnimation } from "@/components/ExerciseAnimation";
 import { getVariantGroup, type ExerciseVariantGroup } from "@/lib/exercise-variants";
 import { PageHero } from "@/components/ui/PageHero";
@@ -497,7 +498,7 @@ function EntrenoForm() {
   const searchParams = useSearchParams();
   const initialDay = searchParams.get("day");
 
-  const [step, setStep] = useState<"day" | "arms" | "log" | "customize">(() => {
+  const [step, setStep] = useState<"day" | "arms" | "log" | "customize" | "catalog">(() => {
     const draft = getWorkoutDraft();
     if (draft?.step && (!initialDay || draft.dayType === initialDay || (draft.sets && draft.sets.length > 0))) {
       return draft.step;
@@ -627,7 +628,7 @@ function EntrenoForm() {
   useEffect(() => {
     if (dayType || sets.length > 0 || notes.trim()) {
       saveWorkoutDraft({
-        step: step === "customize" ? "day" : step,
+        step: step === "customize" || step === "catalog" ? "day" : step,
         dayType,
         armFocus,
         date,
@@ -1024,6 +1025,10 @@ function EntrenoForm() {
     }
   }
 
+  if (step === "catalog") {
+    return <ExerciseCatalog workouts={pastWorkouts} onBack={() => setStep("day")} />;
+  }
+
   if (step === "customize") {
     return (
       <div className="pg">
@@ -1122,6 +1127,21 @@ function EntrenoForm() {
           <span className="min-w-0 flex-1 text-left">
             <span className="en-action-title">Ajustar rutinas</span>
             <span className="en-action-text">Personaliza y guarda los ejercicios de cada día</span>
+          </span>
+          <span className="hs-arrow" aria-hidden="true">
+            →
+          </span>
+        </button>
+
+        <button type="button" onClick={() => setStep("catalog")} className="glass-panel en-action">
+          <span className="en-action-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1 text-left">
+            <span className="en-action-title">Catálogo de ejercicios</span>
+            <span className="en-action-text">Animaciones, métricas e historial de cada ejercicio</span>
           </span>
           <span className="hs-arrow" aria-hidden="true">
             →

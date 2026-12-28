@@ -122,6 +122,13 @@ test("el remo unilateral agrupa máquina, polea y polea alta sin renombrar el hi
   assert.equal(getVariantGroup("Remo en máquina con discos"), null);
 });
 
+test("la sentadilla libre conserva su nombre y suma la máquina Smith", () => {
+  const g = getVariantGroup("Sentadilla en máquina Smith");
+  assert.ok(g);
+  assert.equal(getGroupAnchor(g), "Sentadilla libre");
+  assert.equal(getVariantGroup("Peso muerto rumano"), null);
+});
+
 test("no hay ejercicios en dos grupos", () => {
   const all = EXERCISE_VARIANT_GROUPS.flatMap((g) => g.variants.map((v) => v.exercise));
   assert.equal(new Set(all).size, all.length);

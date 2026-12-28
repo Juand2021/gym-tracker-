@@ -67,6 +67,7 @@ const LOAD_BY_EXERCISE: Record<string, LoadMode> = {
   "Face-pull o reverse peck deck": "machine",
   "Encogimiento de hombros": "bar",
   "Sentadilla libre": "bar",
+  "Sentadilla en máquina Smith": "bar",
   "Peso muerto rumano": "bar",
   "Extensión de espalda": "machine",
   "Extensión de cuádriceps": "machine",

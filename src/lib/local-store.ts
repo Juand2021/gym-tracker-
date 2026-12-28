@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
+import { exerciseTags } from "./exercise-tags.ts";
 import type { ProfileId } from "@/lib/profiles";
 import type {
   BodyWeightEntry,
@@ -79,7 +80,7 @@ export function localCreateWorkout(
     armFocus: input.armFocus ?? null,
     sets: input.sets.map((set, index) => ({
       id: randomUUID(),
-      exercise: set.exercise,
+      ...exerciseTags(set.exercise),
       weightKg: set.weightKg,
       reps: set.reps,
       setNumber: set.setNumber,
@@ -115,7 +116,7 @@ export function localUpdateWorkout(
     armFocus: input.armFocus ?? null,
     sets: input.sets.map((set, setIndex) => ({
       id: randomUUID(),
-      exercise: set.exercise,
+      ...exerciseTags(set.exercise),
       weightKg: set.weightKg,
       reps: set.reps,
       setNumber: set.setNumber,

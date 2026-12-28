@@ -142,6 +142,16 @@ export function setVolumeKg(
 
 export function getExerciseMuscleGroup(exercise: string): string {
   const name = exercise.toLowerCase();
+  // Casos que otra palabra clave capturaría mal si se evaluaran después:
+  // "Jalón al pecho" es espalda y "Elevación de piernas" es core.
+  if (name.includes("jalón") || name.includes("jalon")) return "Espalda";
+  if (name.includes("elevación de piernas") || name.includes("elevacion de piernas")) {
+    return "Abdomen y Core";
+  }
+  if (name.includes("press inclinado")) return "Pecho";
+  // "Aducción Antebrazo" no es la aducción de cadera.
+  if (name.includes("antebrazo")) return "Antebrazo";
+  if (/hip th?ru(st|sh)/.test(name)) return "Pierna";
   if (
     name.includes("pecho") ||
     name.includes("banca") ||
