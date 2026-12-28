@@ -28,6 +28,7 @@ import { getLoadHint } from "@/lib/exercises";
 import { loadCustomRoutines } from "@/lib/custom-routines";
 import { fetchJsonCached, readCachedJson, readSession, writeSession } from "@/lib/client-cache";
 import { computeExercisePrs } from "@/lib/metrics";
+import { buildFamilies, compareVariants, familyOf } from "@/lib/exercise-families";
 import type { BodyWeightEntry, Workout } from "@/lib/types";
 
 function fmt(n: number, digits = 1) {
@@ -141,6 +142,18 @@ export default function MetricasPage() {
   const exerciseOptions = useMemo(
     () => [...loggedExercises, ...pendingExercises],
     [loggedExercises, pendingExercises],
+  );
+
+  const families = useMemo(() => buildFamilies(exerciseOptions), [exerciseOptions]);
+  const family = useMemo(() => (exercise ? familyOf(exercise) : null), [exercise]);
+  const familyVariants = useMemo(() => {
+    if (!family) return [];
+    const available = new Set(exerciseOptions);
+    return family.variants.filter((v) => available.has(v.exercise));
+  }, [family, exerciseOptions]);
+  const comparison = useMemo(
+    () => (family && familyVariants.length > 1 ? compareVariants(workouts, { ...family, variants: familyVariants }) : []),
+    [family, familyVariants, workouts],
   );
 
   const analyticsOptions = useMemo(
@@ -278,32 +291,29 @@ export default function MetricasPage() {
                   <div className="relative flex-1">
                     <select
                       id="exercise-select"
-                      value={exercise}
-                      onChange={(e) => chooseExercise(e.target.value)}
-                      disabled={exerciseOptions.length === 0}
+                      value={family?.id ?? ""}
+                      onChange={(e) => {
+                        const fam = families.find((f) => f.id === e.target.value);
+                        if (fam) chooseExercise(fam.variants[0].exercise);
+                      }}
+                      disabled={families.length === 0}
                       className="field mt-select"
                     >
-                      {exerciseOptions.length === 0 ? (
+                      {families.length === 0 ? (
                         <option value="">Sin datos de entrenamiento</option>
                       ) : (
-                        <>
-                          <optgroup label="Con registros">
-                            {loggedExercises.map((name) => (
-                              <option key={name} value={name}>
-                                {name}
-                              </option>
-                            ))}
-                          </optgroup>
-                          {pendingExercises.length > 0 ? (
-                            <optgroup label="En tus rutinas · sin registros aún">
-                              {pendingExercises.map((name) => (
-                                <option key={name} value={name}>
-                                  {name}
+                        [...new Set(families.map((f) => f.muscle))].map((muscle) => (
+                          <optgroup key={muscle} label={muscle}>
+                            {families
+                              .filter((f) => f.muscle === muscle)
+                              .map((f) => (
+                                <option key={f.id} value={f.id}>
+                                  {f.title}
+                                  {f.variants.length > 1 ? ` · ${f.variants.length}` : ""}
                                 </option>
                               ))}
-                            </optgroup>
-                          ) : null}
-                        </>
+                          </optgroup>
+                        ))
                       )}
                     </select>
                   </div>
@@ -317,6 +327,23 @@ export default function MetricasPage() {
                     Catálogo
                   </button>
                 </div>
+
+                {familyVariants.length > 1 ? (
+                  <div className="mt-range" role="tablist" aria-label="Variante del ejercicio">
+                    {familyVariants.map((v) => (
+                      <button
+                        key={v.exercise}
+                        type="button"
+                        role="tab"
+                        aria-selected={v.exercise === exercise}
+                        onClick={() => chooseExercise(v.exercise)}
+                        className={`mt-range-btn ${v.exercise === exercise ? "is-active" : ""}`}
+                      >
+                        {v.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
 
               {/* Selector de Rango Temporal */}
@@ -401,6 +428,41 @@ export default function MetricasPage() {
                     <span className="pg-stat-label">PR histórico</span>
                   </div>
                 ) : null}
+              </div>
+            </section>
+          ) : null}
+
+          {/* Comparación de variantes del mismo ejercicio */}
+          {comparison.length > 1 ? (
+            <section className="card space-y-2 p-4 sm:p-5" aria-label="Comparar variantes">
+              <h3 className="label text-xs">Comparar variantes · {family?.title}</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-[var(--muted)]">
+                    <tr>
+                      <th className="py-1 pr-2 font-semibold">Variante</th>
+                      <th className="py-1 pr-2 text-right font-semibold">Mejor</th>
+                      <th className="py-1 pr-2 text-right font-semibold">1RM</th>
+                      <th className="py-1 pr-2 text-right font-semibold">Ses.</th>
+                      <th className="py-1 text-right font-semibold">Última</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparison.map((row) => (
+                      <tr
+                        key={row.exercise}
+                        className={row.exercise === exercise ? "text-[var(--accent)]" : ""}
+                        onClick={() => chooseExercise(row.exercise)}
+                      >
+                        <td className="py-1.5 pr-2 font-semibold">{row.label}</td>
+                        <td className="py-1.5 pr-2 text-right">{row.sessions ? `${fmt(row.bestWeightKg)} kg` : "—"}</td>
+                        <td className="py-1.5 pr-2 text-right">{row.sessions ? `${fmt(row.best1rm)} kg` : "—"}</td>
+                        <td className="py-1.5 pr-2 text-right">{row.sessions}</td>
+                        <td className="py-1.5 text-right">{row.lastDate ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
           ) : null}
